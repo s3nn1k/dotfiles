@@ -14,5 +14,4 @@ install_herdr() {
 run_herdr() {
     install_herdr
     install_command "$REPOSITORY/herdr/bin/herdr-ws.sh" herdr-ws
-    install_command "$REPOSITORY/herdr/bin/herdr-agent-rename.sh" herdr-agent-rename
 }

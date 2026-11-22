@@ -27,7 +27,7 @@ git clone https://github.com/s3nn1k/dotfiles-fedora.git ~/dotfiles-fedora
   mihomo.
 - `librewolf/` - настройки браузера: `user.js`, тема (`chrome/`), `policies.json`; шаг
   `librewolf` линкует их в существующие профили, профили создаются в панели браузера.
-- `herdr/` - конфиг herdr и `bin/` панели (herdr-ws, herdr-agent-rename).
+- `herdr/` - конфиг herdr и `bin/` панели (herdr-ws).
 - `sway/` - конфиги Sway; `swayidle/` - `swayidle-laptop.py`; `foot/`, `swaylock/`,
   `rofi/`, `waybar/`, `dunst/`, `gtk-3.0/`, `gtk-4.0/`, `fontconfig/` - остальной рабочий
   стол, всё раскладывается симлинками.
