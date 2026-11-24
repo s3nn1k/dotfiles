@@ -10,8 +10,8 @@ source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 
-alias kb-nova='sudo systemctl start keyd'
-alias kb-std='sudo systemctl stop keyd'
+alias kb-nova='sudo systemctl start kanata'
+alias kb-std='sudo systemctl stop kanata'
 
 export PATH="$HOME/.pi/agent/bin:$PATH"
 pi() { "$HOME/pi-sandbox-fedora/bin/pi-run" "$@"; }

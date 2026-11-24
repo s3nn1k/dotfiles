@@ -39,5 +39,5 @@ git clone https://github.com/s3nn1k/dotfiles-fedora.git ~/dotfiles-fedora
   дом.
 - `systemd/` - user-юниты ssh-agent и git-sync (сервис и таймер), drop-in'ы logind и sleep
   (последние ставятся копиями в /etc).
-- Раскладка и клавиши - репо keyd-cfqv8 (https://github.com/s3nn1k/keyd-cfqv8); xremap
+- Раскладка и клавиши - репо kanata-nova-42 (https://github.com/s3nn1k/kanata-nova-42); xremap
   здесь не настраивается.
