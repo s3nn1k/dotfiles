@@ -1,0 +1,6 @@
+[Unit]
+Description=Фоновый синк git-репозиториев: fetch, pull --ff-only, push
+
+[Service]
+Type=oneshot
+ExecStart=%h/dotfiles-fedora/scripts/git-sync.sh

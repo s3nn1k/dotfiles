@@ -25,6 +25,8 @@ git clone https://github.com/s3nn1k/dotfiles-fedora.git ~/dotfiles-fedora
 - `scripts/unlock-gitcrypt.sh` - разблокировка git-crypt в `~/credentials` (машинерия -
   `~/credentials/scripts/git-crypt-repo.sh`), canary-проверка, раскладка credentials, шаг
   mihomo.
+- `scripts/git-sync.sh` - фоновый синк git-репозиториев: fetch, `pull --ff-only` и push для
+  фиксированного списка и репо из `~/projects`; запуск по таймеру git-sync.timer.
 - `librewolf/` - настройки браузера: `user.js`, тема (`chrome/`), `policies.json`; шаг
   `librewolf` линкует их в существующие профили, профили создаются в панели браузера.
 - `herdr/` - конфиг herdr и `bin/` панели (herdr-ws).
@@ -35,7 +37,7 @@ git clone https://github.com/s3nn1k/dotfiles-fedora.git ~/dotfiles-fedora
 - `mihomo/` - шаблон конфига VPN.
 - `herdr/config.toml`, `psqlrc`, `zshrc`, `zprofile`, `gitconfig` - конфиги, линкуются в
   дом.
-- `systemd/` - user-юнит ssh-agent и drop-in'ы logind и sleep (последние ставятся копиями
-  в /etc).
+- `systemd/` - user-юниты ssh-agent и git-sync (сервис и таймер), drop-in'ы logind и sleep
+  (последние ставятся копиями в /etc).
 - Раскладка и клавиши - репо keyd-cfqv8 (https://github.com/s3nn1k/keyd-cfqv8); xremap
   здесь не настраивается.

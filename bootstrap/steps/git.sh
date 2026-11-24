@@ -16,8 +16,11 @@ run_git() {
     sudo dnf install -y git git-crypt gh glab
 
     link_config "$REPOSITORY/systemd/user/ssh-agent.service" "$CONFIGURATION_HOME/systemd/user/ssh-agent.service"
+    link_config "$REPOSITORY/systemd/user/git-sync.service" "$CONFIGURATION_HOME/systemd/user/git-sync.service"
+    link_config "$REPOSITORY/systemd/user/git-sync.timer" "$CONFIGURATION_HOME/systemd/user/git-sync.timer"
     systemctl --user daemon-reload
     systemctl --user enable --now ssh-agent.service
+    systemctl --user enable --now git-sync.timer
 
     if gh auth token --hostname github.com >/dev/null 2>&1; then
         echo "GitHub авторизация уже настроена"
