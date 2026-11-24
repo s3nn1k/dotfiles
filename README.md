@@ -25,8 +25,8 @@ git clone https://github.com/s3nn1k/dotfiles-fedora.git ~/dotfiles-fedora
 - `scripts/unlock-gitcrypt.sh` - разблокировка git-crypt в `~/credentials` (машинерия -
   `~/credentials/scripts/git-crypt-repo.sh`), canary-проверка, раскладка credentials, шаг
   mihomo.
-- `scripts/git-sync.sh` - фоновый синк git-репозиториев: fetch, `pull --ff-only` и push для
-  фиксированного списка и репо из `~/projects`; запуск по таймеру git-sync.timer.
+- `scripts/git-sync.sh` - фоновый синк git-репозиториев: fetch, `pull --ff-only` и push
+  для фиксированного списка и репо из `~/projects`; запуск по таймеру git-sync.timer.
 - `librewolf/` - настройки браузера: `user.js`, тема (`chrome/`), `policies.json`; шаг
   `librewolf` линкует их в существующие профили, профили создаются в панели браузера.
 - `herdr/` - конфиг herdr и `bin/` панели (herdr-ws).
@@ -39,5 +39,6 @@ git clone https://github.com/s3nn1k/dotfiles-fedora.git ~/dotfiles-fedora
   дом.
 - `systemd/` - user-юниты ssh-agent и git-sync (сервис и таймер), drop-in'ы logind и sleep
   (последние ставятся копиями в /etc).
-- Раскладка и клавиши - репо kanata-nova-42 (https://github.com/s3nn1k/kanata-nova-42); xremap
-  здесь не настраивается.
+- Раскладка и клавиши - зависимость kanata-nova-42
+  (https://github.com/s3nn1k/kanata-nova-42); шаг `keyboard` ставит его стек: kanata
+  (раскладка nova-42) + xremap (Super-C/V).
