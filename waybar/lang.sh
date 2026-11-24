@@ -4,7 +4,7 @@ set -euo pipefail
 layout_state() {
     swaymsg -t get_inputs | jq -c '
         [.[] | select(.type == "keyboard")] as $keyboards
-        | (($keyboards | map(select((.identifier | test("keyd|kanata|xremap|virtual")) | not)) | .[0]) // $keyboards[0])
+        | (($keyboards | map(select((.identifier | test("kanata|xremap|virtual")) | not)) | .[0]) // $keyboards[0])
         | (.xkb_active_layout_name // "") as $long
         | ({"English (US)": "us", "Russian": "ru"}[$long] // $long) as $short
         | {text: $short, tooltip: $long, class: ("lang-" + $short)}
