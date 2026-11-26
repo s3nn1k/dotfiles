@@ -2,7 +2,7 @@
 set -euo pipefail
 # shellcheck shell=bash disable=SC2153
 # shellcheck source=/dev/null
-source "$(dirname "${BASH_SOURCE[0]}")/../bootstrap/lib.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../install/lib.sh"
 
 CREDENTIALS="$HOME/credentials"
 CANARY_PATH="git/gitconfig"
@@ -44,7 +44,7 @@ main() {
         echo "unlock-gitcrypt: нет $CREDENTIALS/scripts/setup.sh; раскладка секретов пропущена" >&2
     fi
 
-    "$REPOSITORY/scripts/bootstrap.sh" mihomo
+    "$REPOSITORY/scripts/install.sh" mihomo
 
     find "$CREDENTIALS" -type d -exec chmod 700 {} +
     find "$CREDENTIALS" -type f -exec chmod 600 {} +

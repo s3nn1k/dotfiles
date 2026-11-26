@@ -33,7 +33,7 @@ install_librewolf_configs() {
     local profiles profile
     profiles="$(find_librewolf_profiles)"
     [[ -n "$profiles" ]] || {
-        echo "bootstrap: профилей LibreWolf нет; создай их в панели браузера и перезапусти шаг" >&2
+        echo "install: профилей LibreWolf нет; создай их в панели браузера и перезапусти шаг" >&2
         return 0
     }
     while IFS= read -r profile; do
@@ -44,7 +44,7 @@ install_librewolf_configs() {
 
 install_librewolf_policies() {
     jq -e '.policies | type == "object"' "$LIBREWOLF_CONFIG_HOME/policies.json" >/dev/null || {
-        echo "bootstrap: librewolf/policies.json невалиден" >&2
+        echo "install: librewolf/policies.json невалиден" >&2
         return 1
     }
     sudo install -D -m 644 "$LIBREWOLF_CONFIG_HOME/policies.json" /usr/share/librewolf/distribution/policies.json
@@ -52,7 +52,7 @@ install_librewolf_policies() {
 
 warn_orphaned_autoconfig() {
     [[ -f /usr/share/librewolf/config.js || -f /usr/share/librewolf/defaults/pref/config-prefs.js ]] || return 0
-    echo "bootstrap: осиротевший autoconfig - выполни: sudo rm /usr/share/librewolf/config.js /usr/share/librewolf/defaults/pref/config-prefs.js" >&2
+    echo "install: осиротевший autoconfig - выполни: sudo rm /usr/share/librewolf/config.js /usr/share/librewolf/defaults/pref/config-prefs.js" >&2
 }
 
 run_librewolf() {

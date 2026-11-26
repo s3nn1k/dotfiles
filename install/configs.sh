@@ -6,7 +6,7 @@ run_configs() {
     output="$(swaymsg -r -t get_outputs | jq -re '
         [.[] | select(.active == true and (.name | test("^eDP-[0-9]+$"))) | .name]
         | if length == 1 then .[0] else error("expected one active eDP output") end
-    ')" || { echo "bootstrap: нужен один активный eDP-экран; запусти из Sway" >&2; return 1; }
+    ')" || { echo "install: нужен один активный eDP-экран; запусти из Sway" >&2; return 1; }
 
     set_output_name "$REPOSITORY" "$output"
     local name

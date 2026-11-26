@@ -63,7 +63,7 @@ run_mihomo() {
     apply_mihomo_subscription
     [[ -f /etc/mihomo/config.yaml ]] || return 0
     sudo systemctl is-active --quiet mihomo || {
-        echo "bootstrap: служба mihomo неактивна" >&2
+        echo "install: служба mihomo неактивна" >&2
         return 1
     }
 }

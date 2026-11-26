@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # shellcheck source=/dev/null
-source "$(dirname "${BASH_SOURCE[0]}")/../bootstrap/lib.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../install/lib.sh"
 
-STEP_ORDER=(base mihomo hardening keyboard git keepassxc configs themes shell credentials obsidian projects neovim pi-agent herdr media docker librewolf cleanup)
+STEP_ORDER=(base mihomo hardening keyboard git keepassxc configs themes shell credentials obsidian projects neovim pi-agent herdr docker librewolf cleanup)
 
-for step_file in "$(dirname "${BASH_SOURCE[0]}")"/../bootstrap/steps/*.sh; do
+for step_file in "$(dirname "${BASH_SOURCE[0]}")"/../install/*.sh; do
     # shellcheck source=/dev/null
     source "$step_file"
 done
@@ -25,14 +25,14 @@ main() {
         for arg in "$@"; do
             if [[ " ${STEP_ORDER[*]} " == *" $arg "* ]]; then
                 if [[ ${#forwarded[@]} -gt 0 ]]; then
-                    echo "bootstrap: неизвестный шаг: $arg (см. --list)" >&2
+                    echo "install: неизвестный шаг: $arg (см. --list)" >&2
                     exit 2
                 fi
                 selected+=("$arg")
             elif [[ ${#selected[@]} -eq 1 ]]; then
                 forwarded+=("$arg")
             else
-                echo "bootstrap: неизвестный шаг: $arg (см. --list)" >&2
+                echo "install: неизвестный шаг: $arg (см. --list)" >&2
                 exit 2
             fi
         done
@@ -50,8 +50,8 @@ main() {
     fi
     printf '%s\n' "Готово. Выйди из сессии и войди снова для zsh и группы docker." \
         "Секреты: scripts/unlock-gitcrypt.sh (ключ credentials) - раскладка, mihomo и права сами." \
-        "LibreWolf: профили создай в панели браузера и перезапусти scripts/bootstrap.sh librewolf (user.js, тема и политики лягут в каждый профиль); закладки - Ctrl+Shift+O -> Export Bookmarks to HTML в ~/credentials/librewolf/bookmarks.<профиль>.html, на другой машине - Import Bookmarks from HTML того же файла." \
-        "VPN: смена подписки - ~/credentials/mihomo/subscription-url + scripts/bootstrap.sh mihomo, панель http://127.0.0.1:9090/ui."
+        "LibreWolf: профили создай в панели браузера и перезапусти scripts/install.sh librewolf (user.js, тема и политики лягут в каждый профиль); закладки - Ctrl+Shift+O -> Export Bookmarks to HTML в ~/credentials/librewolf/bookmarks.<профиль>.html, на другой машине - Import Bookmarks from HTML того же файла." \
+        "VPN: смена подписки - ~/credentials/mihomo/subscription-url + scripts/install.sh mihomo, панель http://127.0.0.1:9090/ui."
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

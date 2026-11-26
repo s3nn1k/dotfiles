@@ -11,17 +11,17 @@ Fedora сохраняется.
 ```bash
 sudo dnf install -y git
 git clone https://github.com/s3nn1k/dotfiles-fedora.git ~/dotfiles-fedora
-~/dotfiles-fedora/scripts/bootstrap.sh
+~/dotfiles-fedora/scripts/install.sh
 ```
 
-Точечный шаг: `~/dotfiles-fedora/scripts/bootstrap.sh <шаг>`; список шагов - `--list`.
+Точечный шаг: `~/dotfiles-fedora/scripts/install.sh <шаг>`; список шагов - `--list`.
 Секреты: `~/dotfiles-fedora/scripts/unlock-gitcrypt.sh` - ключ credentials, после него
 раскладка секретов, подписка mihomo и права применяются сами.
 
 ## Структура
 
-- `bootstrap/` - `lib.sh` (хелперы: симлинки, загрузки по checksum, клоны, git-crypt) и
-  `steps/` (19 шагов); порядок задаёт STEP_ORDER в диспетчере `scripts/bootstrap.sh`.
+- `install/` - `lib.sh` (хелперы: симлинки, загрузки по checksum, клоны, git-crypt) и шаги
+  (18); порядок задаёт STEP_ORDER в диспетчере `scripts/install.sh`.
 - `scripts/unlock-gitcrypt.sh` - разблокировка git-crypt в `~/credentials` (машинерия -
   `~/credentials/scripts/git-crypt-repo.sh`), canary-проверка, раскладка credentials, шаг
   mihomo.
