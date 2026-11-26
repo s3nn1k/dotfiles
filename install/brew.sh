@@ -32,10 +32,14 @@ run_brew() {
     brew bundle --file "$REPOSITORY/Brewfile"
     chmod g-w "$(brew --prefix)/share" 2>/dev/null || true
 
-    local happ_resources="/Applications/Happ.app/Contents/Resources"
-    if [ -d "$happ_resources" ]; then
-        sudo chown root:wheel "$happ_resources/sing-box" "$happ_resources/xray"
-        sudo chmod u+s "$happ_resources/sing-box" "$happ_resources/xray"
-        echo "happ:    sing-box/xray -> setuid root"
-    fi
+    local happ_bin="/Applications/Happ.app/Contents/MacOS" core
+    for core in tun/sing-box core/xray; do
+        if [ -f "$happ_bin/$core" ] \
+            && sudo chown root:wheel "$happ_bin/$core" \
+            && sudo chmod u+s "$happ_bin/$core"; then
+            echo "happ:    $core -> setuid root"
+        else
+            echo "warn: happ: $core -> setuid skipped (missing or sudo refused)" >&2
+        fi
+    done
 }
