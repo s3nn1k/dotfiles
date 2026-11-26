@@ -38,10 +38,10 @@ main() {
     )
     verify_decrypted
 
-    if [[ -f "$CREDENTIALS/scripts/setup.sh" ]]; then
-        sh "$CREDENTIALS/scripts/setup.sh" link
+    if [[ -x "$CREDENTIALS/scripts/install.sh" ]]; then
+        "$CREDENTIALS/scripts/install.sh"
     else
-        echo "unlock-gitcrypt: нет $CREDENTIALS/scripts/setup.sh; раскладка секретов пропущена" >&2
+        echo "unlock-gitcrypt: нет $CREDENTIALS/scripts/install.sh; раскладка секретов пропущена" >&2
     fi
 
     "$REPOSITORY/scripts/install.sh" mihomo
