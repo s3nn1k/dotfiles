@@ -31,4 +31,11 @@ run_brew() {
     done
     brew bundle --file "$REPOSITORY/Brewfile"
     chmod g-w "$(brew --prefix)/share" 2>/dev/null || true
+
+    local happ_resources="/Applications/Happ.app/Contents/Resources"
+    if [ -d "$happ_resources" ]; then
+        sudo chown root:wheel "$happ_resources/sing-box" "$happ_resources/xray"
+        sudo chmod u+s "$happ_resources/sing-box" "$happ_resources/xray"
+        echo "happ:    sing-box/xray -> setuid root"
+    fi
 }

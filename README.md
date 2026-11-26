@@ -56,7 +56,9 @@ Can't be automated on macOS (require user clicks):
 - Grant **Accessibility** permission to AeroSpace: _System Settings -> Privacy & Security
   -> Accessibility_
 - (optional) Set iTerm2 as default in `Mission Control` if desired
-- Happ: log in (TUN mode and local-network bypass - see `~/credentials/README.md`)
+- Happ: log in (TUN mode and local-network bypass - see `~/credentials/README.md`).
+  The `brew` bootstrap step sets setuid root on sing-box/xray (TUN without an admin
+  password); a Happ update wipes it - rerun `scripts/bootstrap.sh brew`
 - AirPlay receiver OFF: _System Settings -> General -> AirDrop & Handoff_ (opens loopback
   ports 5000/7000 to the whole VM NAT range)
 
