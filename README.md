@@ -82,7 +82,7 @@ herdr server reload-config   # herdr/config.toml is picked up only here
 Private repositories (credentials, note vaults) are also handled by install but are not
 listed here.
 
-- [nvim](https://github.com/s3nn1k/nvim) -> `~/.config/nvim` (its own `init.sh` runs
+- [nvim](https://github.com/s3nn1k/nvim) -> `~/.config/nvim` (its own `scripts/install.sh` runs
   automatically)
 - [obsidian-config](https://github.com/s3nn1k/obsidian-config) -> `~/.config/obsidian`
   (shared Obsidian config, symlinked into the vaults as `.obsidian`)
