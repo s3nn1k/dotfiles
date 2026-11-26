@@ -1,9 +1,9 @@
 # shellcheck shell=bash
 run_herdr() {
-    local bridge_source="$HOME/pi-sandbox-macos/launchagents/com.pi-sandbox-macos.herdr-bridge.plist"
+    local bridge_source="$HOME/pi-sandbox/platform/macos/launchagents/com.pi-sandbox-macos.herdr-bridge.plist"
     local bridge_target="$HOME/Library/LaunchAgents/com.pi-sandbox-macos.herdr-bridge.plist"
     [[ -f "$bridge_source" ]] || {
-        echo "bootstrap: нет $bridge_source — сначала запусти scripts/bootstrap.sh repos" >&2
+        echo "install: нет $bridge_source — сначала запусти scripts/install.sh repos" >&2
         return 1
     }
 

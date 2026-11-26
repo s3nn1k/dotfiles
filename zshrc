@@ -15,7 +15,7 @@ ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 
 pi() {
-  "$HOME/pi-sandbox-macos/bin/pi-run" "$@"
+  "$HOME/pi-sandbox/bin/pi-run" "$@"
 }
 
 [ -f "$HOME/credentials/ssh/wrapper.zsh" ] && source "$HOME/credentials/ssh/wrapper.zsh"

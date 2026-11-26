@@ -8,7 +8,7 @@ run_brew() {
             sleep 5
             waited=$((waited + 5))
             if [ "$waited" -ge 900 ]; then
-                echo "CLT: not installed after 15 min — rerun bootstrap.sh" >&2
+                echo "CLT: not installed after 15 min — rerun install.sh" >&2
                 return 1
             fi
         done

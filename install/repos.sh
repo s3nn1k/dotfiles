@@ -10,9 +10,9 @@ run_repos() {
     fi
     uvx mcp-grafana --help >/dev/null 2>&1 || echo "warn: mcp-grafana prewarm failed"
 
-    clone_or_pull https://github.com/s3nn1k/pi-sandbox-macos.git "$HOME/pi-sandbox-macos"
+    clone_or_pull https://github.com/s3nn1k/pi-sandbox.git "$HOME/pi-sandbox"
 
-    bash "$HOME/pi-sandbox-macos/install.sh"
+    bash "$HOME/pi-sandbox/scripts/install.sh"
 
     clone_or_pull https://github.com/s3nn1k/share.git "$HOME/vaults/share"
 }

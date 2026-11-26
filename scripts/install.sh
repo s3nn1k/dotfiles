@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # shellcheck source=/dev/null
-source "$(dirname "${BASH_SOURCE[0]}")/../bootstrap/lib.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../install/lib.sh"
 
 STEP_ORDER=(brew repos herdr git desktop keyboard zsh nvim credentials obsidian keepassxc)
 
-for step_file in "$(dirname "${BASH_SOURCE[0]}")"/../bootstrap/steps/*.sh; do
+for step_file in "$(dirname "${BASH_SOURCE[0]}")"/../install/*.sh; do
     # shellcheck source=/dev/null
     source "$step_file"
 done
@@ -25,20 +25,20 @@ main() {
         for arg in "$@"; do
             if [[ " ${STEP_ORDER[*]} " == *" $arg "* ]]; then
                 if [[ ${#forwarded[@]} -gt 0 ]]; then
-                    echo "bootstrap: неизвестный шаг: $arg (см. --list)" >&2
+                    echo "install: неизвестный шаг: $arg (см. --list)" >&2
                     exit 2
                 fi
                 selected+=("$arg")
             elif [[ ${#selected[@]} -eq 1 ]]; then
                 forwarded+=("$arg")
             else
-                echo "bootstrap: неизвестный шаг: $arg (см. --list)" >&2
+                echo "install: неизвестный шаг: $arg (см. --list)" >&2
                 exit 2
             fi
         done
     fi
     if [[ ${#forwarded[@]} -gt 0 ]]; then
-        echo "bootstrap: шаги не принимают аргументы: ${forwarded[*]}" >&2
+        echo "install: шаги не принимают аргументы: ${forwarded[*]}" >&2
         exit 2
     fi
 
