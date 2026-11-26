@@ -18,7 +18,7 @@ FIXED_REPOSITORIES=(
     "$HOME/vaults/share"
     "$HOME/.pi/agent"
     "$HOME/.config/nvim"
-    "$HOME/pi-sandbox-fedora"
+    "$HOME/pi-sandbox"
 )
 
 SCAN_DIRECTORIES=(

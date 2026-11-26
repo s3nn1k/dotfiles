@@ -14,4 +14,4 @@ alias kb-nova='sudo systemctl start kanata'
 alias kb-std='sudo systemctl stop kanata'
 
 export PATH="$HOME/.pi/agent/bin:$PATH"
-pi() { "$HOME/pi-sandbox-fedora/bin/pi-run" "$@"; }
+pi() { "$HOME/pi-sandbox/bin/pi-run" "$@"; }
