@@ -142,21 +142,26 @@ clone_repository() {
 }
 
 adopt_clone() {
-    local url="$1" destination="$2" temporary clone_rc=0
+    local url="$1" destination="$2" temporary status_output
     if [[ ! -d "$destination" || -d "$destination/.git" || -L "$destination" ]]; then
         clone_repository "$url" "$destination"
         return
     fi
     temporary="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-adopt.XXXXXX")"
-    git clone "$url" "$temporary" || clone_rc=$?
-    if (( clone_rc == 0 )); then
-        cp -R "$temporary"/. "$destination"/
-        echo "adopted: $destination"
-    else
-        echo "install: клон не прошёл: $url" >&2
+    if ! retry "клон не прошёл" "$url" clone_once "$url" "$temporary" \
+        || ! rsync -a --ignore-existing "$temporary/" "$destination/"; then
+        rm -rf "$temporary"
+        rm -rf "$destination/.git"
+        echo "install: adopt не удался: $destination" >&2
+        return 1
     fi
     rm -rf "$temporary"
-    return "$clone_rc"
+    echo "adopted: $destination"
+    status_output="$(git -C "$destination" status --short 2>/dev/null)" || status_output=""
+    if [[ -n "$status_output" ]]; then
+        echo "adopt: локальные отличия от репо (не закоммичены)"
+        printf '%s\n' "$status_output"
+    fi
 }
 
 platform_preflight() { :; }
