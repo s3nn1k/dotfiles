@@ -16,14 +16,17 @@ run_base() {
     fi
 
     sudo dnf install -y \
-        zsh zsh-autosuggestions zsh-syntax-highlighting zsh-completions \
+        zsh zsh-autosuggestions zsh-syntax-highlighting \
         git git-crypt gh glab \
         keepassxc \
-        docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
-        librewolf \
         dnf5-plugin-automatic audit-rules \
         jq make postgresql rsync python3 pipx uv ripgrep fd-find wl-clipboard acl kubectl shellcheck \
         util-linux-user fontconfig google-noto-sans-fonts unzip gcc gcc-c++ golang cmake neovim
+
+    sudo dnf install -y \
+        docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+    sudo dnf install -y librewolf
 
     sudo dnf install -y --allowerasing nodejs24 nodejs24-npm nodejs24-bin nodejs24-npm-bin
 }
