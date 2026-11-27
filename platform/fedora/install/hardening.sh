@@ -373,11 +373,11 @@ configure_grub() {
 }
 
 run_hardening() {
-    install_system_file "$REPOSITORY/systemd/logind/lid.conf" /etc/systemd/logind.conf.d/lid.conf
-    install_system_file "$REPOSITORY/systemd/sleep/60-deep.conf" /etc/systemd/sleep.conf.d/60-deep.conf
+    install_system_file "$PLATFORM_DIR/systemd/logind/lid.conf" /etc/systemd/logind.conf.d/lid.conf
+    install_system_file "$PLATFORM_DIR/systemd/sleep/60-deep.conf" /etc/systemd/sleep.conf.d/60-deep.conf
 
     sudo -v
-    STAGING_FILE="$(mktemp "${TMPDIR:-/tmp}/dotfiles-fedora-hardening.XXXXXX")"
+    STAGING_FILE="$(mktemp "${TMPDIR:-/tmp}/dotfiles-hardening.XXXXXX")"
     trap 'rm -f "$STAGING_FILE"' EXIT
     apply_sysctl
     disable_llmnr

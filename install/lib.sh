@@ -3,32 +3,10 @@ REPOSITORY="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export PATH="$HOME/.local/bin:$PATH"
 export GOBIN="$HOME/.local/bin"
 # shellcheck disable=SC2034
-CACHE="$HOME/.cache/dotfiles-fedora"
+CACHE="$HOME/.cache/dotfiles"
+# shellcheck disable=SC2034
 CONFIGURATION_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 LOCAL_BIN="$HOME/.local/bin"
-
-require_fedora() {
-    [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || {
-        echo "install: требуется Fedora Sway x86_64, не macOS" >&2
-        return 1
-    }
-    [[ "$EUID" != 0 ]] || { echo "install: запускай без sudo" >&2; return 1; }
-    [[ -f /etc/os-release ]] || return 1
-    # shellcheck disable=SC1091
-    . /etc/os-release
-    [[ "$ID" == fedora && "$CONFIGURATION_HOME" == /* && -f /etc/sway/config && -f /etc/default/grub ]] || {
-        echo "install: требуется установленная Fedora Sway с GRUB" >&2
-        return 1
-    }
-}
-
-checksum_matches() {
-    printf '%s  %s\n' "$1" "$2" | sha256sum --check --status
-}
-
-verify_checksum() {
-    printf '%s  %s\n' "$1" "$2" | sha256sum --check
-}
 
 RETRY_STOP=255
 
@@ -43,17 +21,6 @@ retry() {
         [[ "$attempt" == 3 ]] && return 1
         sleep 3
     done
-}
-
-download() {
-    local url="$1" checksum="$2" destination="$3"
-    if [[ -f "$destination" ]] && checksum_matches "$checksum" "$destination"; then
-        return
-    fi
-    curl --fail --location --show-error --retry 2 --connect-timeout 15 --max-time 300 \
-        --proto '=https' --tlsv1.2 --output "$destination.part" "$url"
-    verify_checksum "$checksum" "$destination.part"
-    mv "$destination.part" "$destination"
 }
 
 link_config() {
@@ -90,29 +57,6 @@ link_config() {
     ln -s "$resolved_source" "$destination"
 }
 
-validate_link_destination() {
-    local source="$1" destination="$2"
-    if [[ -L "$destination" ]]; then
-        if [[ "$(readlink "$destination")" != "$source" ]]; then
-            echo "install: refusing to replace existing symlink: $destination" >&2
-            return 1
-        fi
-    elif [[ -e "$destination" ]]; then
-        echo "install: refusing to replace existing path: $destination" >&2
-        return 1
-    fi
-}
-
-link_safely() {
-    local source="$1" destination="$2"
-    validate_link_destination "$source" "$destination" || return 1
-    mkdir -p "$(dirname "$destination")"
-    [[ -L "$destination" ]] || {
-        ln -s "$source" "$destination"
-        echo "linked: $destination -> $source"
-    }
-}
-
 is_git_crypt_locked() {
     [[ -f "$1" ]] || return 1
     printf '\000GITCRYPT' | cmp -s - <(head -c 9 "$1")
@@ -126,31 +70,11 @@ install_command() {
     echo "command: $LOCAL_BIN/$name -> $source"
 }
 
-install_system_file() {
-    local source="$1" destination="$2"
-    [[ -f "$source" ]] || { echo "install: нет источника $source" >&2; return 1; }
-    if sudo test -e "$destination" || sudo test -L "$destination"; then
-        if sudo test -f "$destination" && ! sudo test -L "$destination" &&
-            sudo cmp -s "$source" "$destination"; then
-            return
-        fi
-        echo "install: $destination занят чужим содержимым; перенеси вручную и повтори" >&2
-        return 1
-    fi
-    sudo install -D -m 644 "$source" "$destination"
-}
-
-set_output_name() {
-    sed -i.bak -E "s/^output [^ ]+ scale /output $2 scale /" "$1/sway/output.conf"
-    rm -f "$1/sway/output.conf.bak"
-}
-
 normalize_git_url() {
     local url="$1"
     url="${url%/}"
     url="${url%.git}"
-    printf '%s
-' "$url"
+    printf '%s\n' "$url"
 }
 
 pull_once() {
@@ -209,4 +133,36 @@ clone_repository() {
         mkdir -p "$(dirname "$destination")"
         retry "клон не прошёл" "$url" clone_once "$url" "$destination"
     fi
+}
+
+platform_preflight() { :; }
+platform_git_setup() { :; }
+platform_herdr_setup() { :; }
+platform_configs() { :; }
+platform_pi_runtime() { :; }
+platform_projects_extra() { :; }
+platform_after_unlock() { :; }
+
+load_platform() {
+    if [[ -z "${DOTFILES_PLATFORM:-}" ]]; then
+        case "$(uname -s)" in
+            Linux) DOTFILES_PLATFORM=fedora ;;
+            Darwin) DOTFILES_PLATFORM=macos ;;
+            *)
+                echo "install: не знаю платформу $(uname -s); задай DOTFILES_PLATFORM" >&2
+                return 1
+                ;;
+        esac
+    fi
+    # shellcheck disable=SC2034
+    PLATFORM_DIR="$REPOSITORY/platform/$DOTFILES_PLATFORM"
+    # shellcheck source=/dev/null
+    source "$PLATFORM_DIR/lib.sh" || {
+        echo "install: нет $PLATFORM_DIR/lib.sh для платформы $DOTFILES_PLATFORM" >&2
+        return 1
+    }
+    declare -p STEP_ORDER >/dev/null 2>&1 || {
+        echo "install: $PLATFORM_DIR/lib.sh не объявил STEP_ORDER" >&2
+        return 1
+    }
 }

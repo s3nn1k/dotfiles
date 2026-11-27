@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 gh_auth_login() {
     local temporary_git_config login_status
-    temporary_git_config="$(mktemp "${TMPDIR:-/tmp}/dotfiles-fedora-gh.XXXXXX")"
+    temporary_git_config="$(mktemp "${TMPDIR:-/tmp}/dotfiles-gh.XXXXXX")"
     if GIT_CONFIG_GLOBAL="$temporary_git_config" gh auth login --git-protocol https; then
         rm -f "$temporary_git_config"
         return 0
@@ -13,14 +13,7 @@ gh_auth_login() {
 }
 
 run_git() {
-    sudo dnf install -y git git-crypt gh glab
-
-    link_config "$REPOSITORY/systemd/user/ssh-agent.service" "$CONFIGURATION_HOME/systemd/user/ssh-agent.service"
-    link_config "$REPOSITORY/systemd/user/git-sync.service" "$CONFIGURATION_HOME/systemd/user/git-sync.service"
-    link_config "$REPOSITORY/systemd/user/git-sync.timer" "$CONFIGURATION_HOME/systemd/user/git-sync.timer"
-    systemctl --user daemon-reload
-    systemctl --user enable --now ssh-agent.service
-    systemctl --user enable --now git-sync.timer
+    platform_git_setup
 
     if gh auth token --hostname github.com >/dev/null 2>&1; then
         echo "GitHub авторизация уже настроена"

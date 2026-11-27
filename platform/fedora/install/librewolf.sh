@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-LIBREWOLF_CONFIG_HOME="$REPOSITORY/librewolf"
+LIBREWOLF_CONFIG_HOME="$PLATFORM_DIR/librewolf"
 
 librewolf_installed() {
     command -v librewolf >/dev/null 2>&1

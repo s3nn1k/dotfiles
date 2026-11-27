@@ -1,0 +1,119 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2034
+STEP_ORDER=(base mihomo hardening keyboard git keepassxc configs themes shell credentials obsidian projects neovim pi-agent herdr docker librewolf cleanup)
+# shellcheck disable=SC2034
+FINISH_NOTES=(
+    "Готово. Выйди из сессии и войди снова для zsh и группы docker."
+    "LibreWolf: профили создай в панели браузера и перезапусти scripts/install.sh librewolf (user.js, тема и политики лягут в каждый профиль); закладки - Ctrl+Shift+O -> Export Bookmarks to HTML в ~/credentials/librewolf/bookmarks.<профиль>.html, на другой машине - Import Bookmarks from HTML того же файла."
+    "VPN: смена подписки - ~/credentials/mihomo/subscription-url + scripts/install.sh mihomo, панель http://127.0.0.1:9090/ui."
+)
+
+require_platform() {
+    [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || {
+        echo "install: требуется Fedora Sway x86_64" >&2
+        return 1
+    }
+    [[ "$EUID" != 0 ]] || { echo "install: запускай без sudo" >&2; return 1; }
+    [[ -f /etc/os-release ]] || return 1
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    [[ "$ID" == fedora && "$CONFIGURATION_HOME" == /* && -f /etc/sway/config && -f /etc/default/grub ]] || {
+        echo "install: требуется установленная Fedora Sway с GRUB" >&2
+        return 1
+    }
+}
+
+checksum_matches() {
+    printf '%s  %s\n' "$1" "$2" | sha256sum --check --status
+}
+
+verify_checksum() {
+    printf '%s  %s\n' "$1" "$2" | sha256sum --check
+}
+
+download() {
+    local url="$1" checksum="$2" destination="$3"
+    if [[ -f "$destination" ]] && checksum_matches "$checksum" "$destination"; then
+        return
+    fi
+    curl --fail --location --show-error --retry 2 --connect-timeout 15 --max-time 300 \
+        --proto '=https' --tlsv1.2 --output "$destination.part" "$url"
+    verify_checksum "$checksum" "$destination.part"
+    mv "$destination.part" "$destination"
+}
+
+install_system_file() {
+    local source="$1" destination="$2"
+    [[ -f "$source" ]] || { echo "install: нет источника $source" >&2; return 1; }
+    if sudo test -e "$destination" || sudo test -L "$destination"; then
+        if sudo test -f "$destination" && ! sudo test -L "$destination" &&
+            sudo cmp -s "$source" "$destination"; then
+            return
+        fi
+        echo "install: $destination занят чужим содержимым; перенеси вручную и повтори" >&2
+        return 1
+    fi
+    sudo install -D -m 644 "$source" "$destination"
+}
+
+set_output_name() {
+    sed -i.bak -E "s/^output [^ ]+ scale /output $2 scale /" "$1/sway/output.conf"
+    rm -f "$1/sway/output.conf.bak"
+}
+
+platform_preflight() {
+    sudo -v
+}
+
+platform_git_setup() {
+    sudo dnf install -y git git-crypt gh glab
+
+    link_config "$PLATFORM_DIR/systemd/user/ssh-agent.service" "$CONFIGURATION_HOME/systemd/user/ssh-agent.service"
+    link_config "$PLATFORM_DIR/systemd/user/git-sync.service" "$CONFIGURATION_HOME/systemd/user/git-sync.service"
+    link_config "$PLATFORM_DIR/systemd/user/git-sync.timer" "$CONFIGURATION_HOME/systemd/user/git-sync.timer"
+    systemctl --user daemon-reload
+    systemctl --user enable --now ssh-agent.service
+    systemctl --user enable --now git-sync.timer
+}
+
+platform_herdr_setup() {
+    download https://github.com/herdrdev/herdr/releases/download/v0.9.5/herdr-linux-x86_64 \
+        14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d "$CACHE/herdr"
+    install -m 755 "$CACHE/herdr" "$LOCAL_BIN/herdr"
+    herdr --version
+}
+
+platform_configs() {
+    install_command "$PLATFORM_DIR/swayidle/swayidle-laptop.py" swayidle-laptop
+
+    local output
+    output="$(swaymsg -r -t get_outputs | jq -re '
+        [.[] | select(.active == true and (.name | test("^eDP-[0-9]+$"))) | .name]
+        | if length == 1 then .[0] else error("expected one active eDP output") end
+    ')" || { echo "install: нужен один активный eDP-экран; запусти из Sway" >&2; return 1; }
+
+    set_output_name "$PLATFORM_DIR" "$output"
+    local name
+    for name in sway/config sway/config.d/90-swayidle.conf sway/desktop.conf sway/output.conf \
+        sway/background.conf swaylock/config foot/foot.ini rofi/config.rasi \
+        waybar/config.jsonc waybar/style.css waybar/lang.sh waybar/mihomo-status.sh \
+        dunst/dunstrc \
+        gtk-3.0/settings.ini gtk-3.0/gtk.css gtk-4.0/settings.ini gtk-4.0/gtk.css fontconfig/fonts.conf \
+        environment.d/qt-theme.conf; do
+        link_config "$PLATFORM_DIR/$name" "$CONFIGURATION_HOME/$name"
+    done
+
+    sway -C -c "$CONFIGURATION_HOME/sway/config"
+    foot --check-config --config="$CONFIGURATION_HOME/foot/foot.ini"
+    rofi -config "$CONFIGURATION_HOME/rofi/config.rasi" -dump-theme >/dev/null
+    swaymsg reload
+    systemctl --user restart dunst.service
+}
+
+platform_pi_runtime() {
+    npm install --global --prefix "$HOME/.local" --ignore-scripts @earendil-works/pi-coding-agent@1.3.0
+}
+
+platform_after_unlock() {
+    "$REPOSITORY/scripts/install.sh" mihomo
+}

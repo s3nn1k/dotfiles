@@ -20,7 +20,7 @@ mihomo_die() {
 }
 
 apply_mihomo_subscription() {
-    TEMPLATE="$REPOSITORY/mihomo/config.yaml.tmpl"
+    TEMPLATE="$PLATFORM_DIR/mihomo/config.yaml.tmpl"
     SUBSCRIPTION_FILE="$HOME/.config/mihomo/subscription-url"
     VAULT_SUBSCRIPTION="$HOME/credentials/mihomo/subscription-url"
 
@@ -50,7 +50,7 @@ apply_mihomo_subscription() {
     sudo install -m 600 "$temporary_config" /etc/mihomo/config.yaml
     rm -f "$temporary_config"
     trap - EXIT
-    sudo install -m 644 "$REPOSITORY/mihomo/mihomo.service" /etc/systemd/system/mihomo.service
+    sudo install -m 644 "$PLATFORM_DIR/mihomo/mihomo.service" /etc/systemd/system/mihomo.service
     sudo systemctl daemon-reload
     sudo systemctl enable --now mihomo
     sudo rm -f /etc/mihomo/providers/subscription.yaml

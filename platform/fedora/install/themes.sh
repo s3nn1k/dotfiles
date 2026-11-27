@@ -30,14 +30,14 @@ install_sddm_theme() {
     sudo rm -rf /usr/share/sddm/themes/gruvbox
     sudo install -d -m 755 /usr/share/sddm/themes/gruvbox
     sudo install -m 644 \
-        sddm/theme/main.qml \
-        sddm/theme/metadata.desktop \
-        sddm/theme/theme.conf \
+        "$PLATFORM_DIR/sddm/theme/main.qml" \
+        "$PLATFORM_DIR/sddm/theme/metadata.desktop" \
+        "$PLATFORM_DIR/sddm/theme/theme.conf" \
         /usr/share/sddm/themes/gruvbox/
     sudo install -m 644 "$HOME/.local/share/fonts/Hack/HackNerdFont-Regular.ttf" /usr/share/sddm/themes/gruvbox/
-    sudo install -m 644 wallpapers/pepe-in-the-rain.jpg /usr/share/sddm/themes/gruvbox/background.jpg
+    sudo install -m 644 "$PLATFORM_DIR/wallpapers/pepe-in-the-rain.jpg" /usr/share/sddm/themes/gruvbox/background.jpg
     sudo install -d -m 755 /etc/sddm.conf.d
-    sudo install -m 644 sddm/99-gruvbox.conf /etc/sddm.conf.d/99-gruvbox.conf
+    sudo install -m 644 "$PLATFORM_DIR/sddm/99-gruvbox.conf" /etc/sddm.conf.d/99-gruvbox.conf
 }
 
 run_themes() {

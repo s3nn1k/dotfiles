@@ -1,4 +1,4 @@
-# herdr — config.toml (симлинк из ~/dotfiles-fedora/herdr/config.toml)
+# herdr — config.toml (симлинк из ~/dotfiles/herdr/config.toml)
 onboarding = false
 
 # --- тема: terminal base + поверхности pi gruvbox-dark-soft -------------------

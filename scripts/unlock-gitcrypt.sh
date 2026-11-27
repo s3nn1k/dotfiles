@@ -4,6 +4,8 @@ set -euo pipefail
 # shellcheck source=/dev/null
 source "$(dirname "${BASH_SOURCE[0]}")/../install/lib.sh"
 
+load_platform
+
 CREDENTIALS="$HOME/credentials"
 CANARY_PATH="git/gitconfig"
 
@@ -24,6 +26,7 @@ treatment: cd $CREDENTIALS && make lock && make unlock (paste the new base64 key
 
 main() {
     [[ -d "$CREDENTIALS" ]] || fail "repository is missing: $CREDENTIALS"
+    chmod 700 "$CREDENTIALS"/scripts/*.sh 2>/dev/null || true
     [[ -x "$CREDENTIALS/scripts/git-crypt-repo.sh" ]] ||
         fail "нет $CREDENTIALS/scripts/git-crypt-repo.sh; обнови ~/credentials (git pull)"
 
@@ -31,23 +34,25 @@ main() {
     read -r -s -p "ключ credentials: " key
     echo
     export VAULT_KEY="$key"
+    git -C "$CREDENTIALS" config --unset core.hooksPath 2>/dev/null || true
     (
         cd "$CREDENTIALS"
         make init
         make unlock
-    )
+    ) || {
+        rm -f "$CREDENTIALS/.git/git-crypt/keys/default"
+        fail 'unlock failed: key not installed, repo still locked - re-run with the correct key'
+    }
+    unset key VAULT_KEY 2>/dev/null || true
     verify_decrypted
 
-    if [[ -x "$CREDENTIALS/scripts/install.sh" ]]; then
-        "$CREDENTIALS/scripts/install.sh"
-    else
-        echo "unlock-gitcrypt: нет $CREDENTIALS/scripts/install.sh; раскладка секретов пропущена" >&2
-    fi
+    make -C "$CREDENTIALS" link
 
-    "$REPOSITORY/scripts/install.sh" mihomo
+    platform_after_unlock
 
     find "$CREDENTIALS" -type d -exec chmod 700 {} +
-    find "$CREDENTIALS" -type f -exec chmod 600 {} +
+    find "$CREDENTIALS" -type f -not -path '*/scripts/*' -exec chmod 600 {} +
+    chmod 700 "$CREDENTIALS"/scripts/*.sh
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

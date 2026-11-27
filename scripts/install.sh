@@ -3,12 +3,19 @@ set -euo pipefail
 # shellcheck source=/dev/null
 source "$(dirname "${BASH_SOURCE[0]}")/../install/lib.sh"
 
-STEP_ORDER=(base mihomo hardening keyboard git keepassxc configs themes shell credentials obsidian projects neovim pi-agent herdr docker librewolf cleanup)
+load_platform
 
-for step_file in "$(dirname "${BASH_SOURCE[0]}")"/../install/*.sh; do
+shopt -s nullglob
+for step_file in "$REPOSITORY"/install/*.sh; do
+    [[ "$step_file" == */lib.sh ]] && continue
     # shellcheck source=/dev/null
     source "$step_file"
 done
+for step_file in "$PLATFORM_DIR"/install/*.sh; do
+    # shellcheck source=/dev/null
+    source "$step_file"
+done
+shopt -u nullglob
 
 main() {
     local arg step_name full_run=false
@@ -38,20 +45,22 @@ main() {
         done
     fi
 
-    require_fedora
-    sudo -v
+    require_platform
+    platform_preflight
     mkdir -p "$CACHE" "$LOCAL_BIN"
 
     for step_name in "${selected[@]}"; do
-        "run_$step_name" "${forwarded[@]}"
+        "run_$step_name" ${forwarded[@]+"${forwarded[@]}"}
     done
+
     if [[ "$full_run" != true ]]; then
         return 0
     fi
-    printf '%s\n' "Готово. Выйди из сессии и войди снова для zsh и группы docker." \
-        "Секреты: scripts/unlock-gitcrypt.sh (ключ credentials) - раскладка, mihomo и права сами." \
-        "LibreWolf: профили создай в панели браузера и перезапусти scripts/install.sh librewolf (user.js, тема и политики лягут в каждый профиль); закладки - Ctrl+Shift+O -> Export Bookmarks to HTML в ~/credentials/librewolf/bookmarks.<профиль>.html, на другой машине - Import Bookmarks from HTML того же файла." \
-        "VPN: смена подписки - ~/credentials/mihomo/subscription-url + scripts/install.sh mihomo, панель http://127.0.0.1:9090/ui."
+    local note
+    for note in ${FINISH_NOTES[@]+"${FINISH_NOTES[@]}"}; do
+        printf '%s\n' "$note"
+    done
+    printf '%s\n' "Секреты: scripts/unlock-gitcrypt.sh (ключ credentials) - раскладка, mihomo и права сами."
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

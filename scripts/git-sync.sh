@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-NETWORK_PROBE_URL="https://github.com/s3nn1k/dotfiles-fedora.git"
+NETWORK_PROBE_URL="https://github.com/s3nn1k/dotfiles.git"
 NETWORK_PROBE_ATTEMPTS=6
 NETWORK_PROBE_PAUSE_SECONDS=10
 GIT_ATTEMPTS=3
@@ -11,7 +11,7 @@ GIT_KILL_GRACE_SECONDS=5
 NOTIFY_TIMEOUT_SECONDS=5
 
 FIXED_REPOSITORIES=(
-    "$HOME/dotfiles-fedora"
+    "$HOME/dotfiles"
     "$HOME/credentials"
     "$HOME/vaults/personal"
     "$HOME/vaults/work"

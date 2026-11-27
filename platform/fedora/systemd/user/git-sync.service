@@ -3,4 +3,4 @@ Description=Фоновый синк git-репозиториев: fetch, pull --
 
 [Service]
 Type=oneshot
-ExecStart=%h/dotfiles-fedora/scripts/git-sync.sh
+ExecStart=%h/dotfiles/scripts/git-sync.sh

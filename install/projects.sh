@@ -1,8 +1,7 @@
 # shellcheck shell=bash
 run_projects() {
-    sudo dnf install -y gcc gcc-c++ golang cmake
-
     mkdir -p "$HOME/projects/work"
+
     local repository_entry repository_url destination
     PERSONAL_REPOSITORIES=(
         "https://github.com/s3nn1k/nova-42|$HOME/projects/personal/nova-42"
@@ -17,4 +16,6 @@ run_projects() {
         destination="${repository_entry#*|}"
         clone_repository "$repository_url" "$destination"
     done
+
+    platform_projects_extra
 }
