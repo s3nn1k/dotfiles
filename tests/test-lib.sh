@@ -64,7 +64,10 @@ case "$1" in
     [[ -n "${GIT_STUB_STATUS:-}" ]] && printf '%s\n' "$GIT_STUB_STATUS"
     ;;
   ls-tree)
-    [[ -n "${GIT_STUB_TREE:-}" ]] && printf '%s\n' "$GIT_STUB_TREE"
+    if [[ "${GIT_STUB_LS_TREE_FAIL:-0}" == "1" ]]; then
+      exit 1
+    fi
+    [[ -n "${GIT_STUB_TREE:-}" ]] && printf '%s\0' "$GIT_STUB_TREE"
     ;;
 esac
 exit 0
@@ -539,6 +542,33 @@ adopt_passed=1
 [[ "$adopt_err" == *"есть файл или ссылка по пути каталога репо: extensions"* ]] || adopt_passed=0
 [[ -z "$(ls -d "$adopt_tmp"/dotfiles-adopt.* 2>/dev/null || true)" ]] || adopt_passed=0
 report "adopt_clone_symlink_at_repo_dir_path_refused" "$adopt_passed"
+
+adopt_ls_tree_fail_dir="$fixture_root/adopt-lstree-fail"
+mkdir -p "$adopt_ls_tree_fail_dir"
+printf 'state\n' >"$adopt_ls_tree_fail_dir/auth.json"
+export GIT_STUB_LS_TREE_FAIL="1"
+adopt_err="$(HOME="$home_dir" TMPDIR="$adopt_tmp" adopt_clone https://example.com/pi "$adopt_ls_tree_fail_dir" 2>&1 >/dev/null)" && adopt_rc=0 || adopt_rc=$?
+unset GIT_STUB_LS_TREE_FAIL
+adopt_passed=1
+(( adopt_rc == 1 )) || adopt_passed=0
+[[ ! -e "$adopt_ls_tree_fail_dir/.git" ]] || adopt_passed=0
+[[ "$(cat "$adopt_ls_tree_fail_dir/auth.json")" == "state" ]] || adopt_passed=0
+[[ "$adopt_err" == *"не удалось прочитать дерево репо"* ]] || adopt_passed=0
+[[ -z "$(ls -d "$adopt_tmp"/dotfiles-adopt.* 2>/dev/null || true)" ]] || adopt_passed=0
+report "adopt_clone_ls_tree_failure_refused" "$adopt_passed"
+
+adopt_git_file_dir="$fixture_root/adopt-gitfile"
+mkdir -p "$adopt_git_file_dir"
+printf 'gitdir: elsewhere\n' >"$adopt_git_file_dir/.git"
+printf 'state\n' >"$adopt_git_file_dir/auth.json"
+adopt_err="$(HOME="$home_dir" TMPDIR="$adopt_tmp" adopt_clone https://example.com/pi "$adopt_git_file_dir" 2>&1 >/dev/null)" && adopt_rc=0 || adopt_rc=$?
+adopt_passed=1
+(( adopt_rc == 1 )) || adopt_passed=0
+[[ "$(cat "$adopt_git_file_dir/.git")" == "gitdir: elsewhere" ]] || adopt_passed=0
+[[ "$(ls -A "$adopt_git_file_dir")" == $'.git\nauth.json' ]] || adopt_passed=0
+[[ "$adopt_err" == *"перенеси вручную"* ]] || adopt_passed=0
+[[ -z "$(ls -d "$adopt_tmp"/dotfiles-adopt.* 2>/dev/null || true)" ]] || adopt_passed=0
+report "adopt_clone_git_file_refused" "$adopt_passed"
 
 : >"$git_stub_log"
 export GIT_STUB_FAIL_FIRST="1"
