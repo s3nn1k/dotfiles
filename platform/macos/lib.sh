@@ -18,10 +18,26 @@ require_platform() {
 }
 
 seed_file() {
-    local source="$REPOSITORY/$1" destination="$HOME/$2"
+    local source="$REPOSITORY/$1" destination="$HOME/$2" extra_allowed="${3:-}"
     [[ -f "$source" ]] || { echo "install: нет источника $source" >&2; return 1; }
     if [[ -L "$destination" ]]; then
-        rm "$destination"
+        if [[ ! -e "$destination" ]]; then
+            rm "$destination"
+        else
+            local resolved_destination
+            resolved_destination="$(readlink -f "$destination")" || {
+                echo "install: $destination неразрешимая ссылка; перенеси вручную и повтори" >&2
+                return 1
+            }
+            # shellcheck disable=SC2053
+            if [[ "$resolved_destination" == "$REPOSITORY"/* ]] ||
+                { [[ -n "$extra_allowed" ]] && [[ "$resolved_destination" == $extra_allowed ]]; }; then
+                rm "$destination"
+            else
+                echo "install: $destination не наш симлинк; перенеси вручную и повтори" >&2
+                return 1
+            fi
+        fi
     elif [[ -e "$destination" ]]; then
         return 0
     fi
