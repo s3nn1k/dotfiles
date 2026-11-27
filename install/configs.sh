@@ -5,7 +5,6 @@ run_configs() {
     link_config "$REPOSITORY/gitconfig" "$HOME/.gitconfig"
     link_config "$REPOSITORY/psqlrc" "$HOME/.psqlrc"
 
-    mkdir -p "$CONFIGURATION_HOME/omp"
     link_config "$REPOSITORY/omp/prompt.omp.json" "$CONFIGURATION_HOME/omp/prompt.omp.json"
 
     platform_configs
