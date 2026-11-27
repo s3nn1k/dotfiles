@@ -3,7 +3,7 @@ run_projects() {
     mkdir -p "$HOME/projects/work"
 
     local repository_entry repository_url destination
-    PERSONAL_REPOSITORIES=(
+    local -a PERSONAL_REPOSITORIES=(
         "https://github.com/s3nn1k/nova-42|$HOME/projects/personal/nova-42"
         "https://github.com/s3nn1k/ci-cd.git|$HOME/projects/personal/ci-cd"
         "https://github.com/s3nn1k/kanata-nova-42.git|$HOME/projects/personal/kanata-nova-42"
