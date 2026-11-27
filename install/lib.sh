@@ -22,32 +22,39 @@ retry() {
     done
 }
 
+symlink_is_ours() {
+    local destination="$1" extra_allowed="${2:-}" resolved_destination
+    [[ -L "$destination" ]] || return 1
+    if [[ ! -e "$destination" ]]; then
+        return 0
+    fi
+    resolved_destination="$(readlink -f "$destination")" || {
+        echo "install: $destination неразрешимая ссылка; перенеси вручную и повтори" >&2
+        return 1
+    }
+    # shellcheck disable=SC2053
+    if [[ "$resolved_destination" == "$REPOSITORY"/* ]] ||
+        { [[ -n "$extra_allowed" ]] && [[ "$resolved_destination" == $extra_allowed ]]; }; then
+        return 0
+    fi
+    echo "install: $destination не наш симлинк; перенеси вручную и повтори" >&2
+    return 1
+}
+
 link_config() {
     local source="$1" destination="$2" extra_allowed="${3:-}"
-    local resolved_source resolved_destination
+    local resolved_source
     [[ -f "$source" || -d "$source" ]] || { echo "install: нет источника $source" >&2; return 1; }
     resolved_source="$(readlink -f "$source")" || {
         echo "install: не удалось разрешить источник $source" >&2
         return 1
     }
     if [[ -L "$destination" ]]; then
-        if [[ ! -e "$destination" ]]; then
-            rm "$destination"
-        else
-            resolved_destination="$(readlink -f "$destination")" || {
-                echo "install: $destination неразрешимая ссылка; перенеси вручную и повтори" >&2
-                return 1
-            }
-            [[ "$resolved_destination" == "$resolved_source" ]] && return
-            # shellcheck disable=SC2053
-            if [[ "$resolved_destination" == "$REPOSITORY"/* ]] ||
-                { [[ -n "$extra_allowed" ]] && [[ "$resolved_destination" == $extra_allowed ]]; }; then
-                rm "$destination"
-            else
-                echo "install: $destination не наш симлинк; перенеси вручную и повтори" >&2
-                return 1
-            fi
+        if [[ -e "$destination" && "$(readlink -f "$destination" 2>/dev/null)" == "$resolved_source" ]]; then
+            return 0
         fi
+        symlink_is_ours "$destination" "$extra_allowed" || return 1
+        rm "$destination"
     elif [[ -e "$destination" ]]; then
         echo "install: $destination существует; перенеси вручную и повтори" >&2
         return 1
