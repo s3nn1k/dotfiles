@@ -37,9 +37,9 @@ git clone https://github.com/s3nn1k/dotfiles.git ~/dotfiles
   (preflight, git, herdr, configs, pi-runtime, projects, after-unlock).
 - `platform/fedora/` - Sway, foot, waybar, rofi, mihomo, docker, librewolf, темы,
   kanata-раскладка, systemd-юниты ssh-agent и git-sync.
-- `platform/macos/` - Brewfile (весь софт, включая pi), aerospace, iTerm2, zsh.
-- `gitconfig`, `psqlrc`, `herdr/`, `omp/`, `keepassxc/` - общие конфиги, линкуются или
-  seed-ятся в дом; `zshrc`/`zprofile` лежат в платформе.
+- `platform/macos/` - Brewfile (весь софт, включая pi), aerospace, iTerm2.
+- `zshrc`, `zprofile`, `gitconfig`, `psqlrc`, `herdr/`, `omp/`, `keepassxc/` - общие
+  конфиги, линкуются или seed-ятся в дом.
 - `scripts/git-sync.sh` - фоновый синк git-репозиториев (Fedora: таймер git-sync.timer).
 
 ## Ручные шаги после установки
