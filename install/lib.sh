@@ -1,7 +1,6 @@
 # shellcheck shell=bash
-REPOSITORY="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPOSITORY="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 export PATH="$HOME/.local/bin:$PATH"
-export GOBIN="$HOME/.local/bin"
 # shellcheck disable=SC2034
 CACHE="$HOME/.cache/dotfiles"
 # shellcheck disable=SC2034
@@ -156,13 +155,22 @@ load_platform() {
     fi
     # shellcheck disable=SC2034
     PLATFORM_DIR="$REPOSITORY/platform/$DOTFILES_PLATFORM"
-    # shellcheck source=/dev/null
-    source "$PLATFORM_DIR/lib.sh" || {
+    [[ -f "$PLATFORM_DIR/lib.sh" ]] || {
         echo "install: нет $PLATFORM_DIR/lib.sh для платформы $DOTFILES_PLATFORM" >&2
+        return 1
+    }
+    # shellcheck source=/dev/null
+    source "$PLATFORM_DIR/lib.sh"
+    declare -F require_platform >/dev/null || {
+        echo "install: $PLATFORM_DIR/lib.sh не объявил require_platform" >&2
         return 1
     }
     declare -p STEP_ORDER >/dev/null 2>&1 || {
         echo "install: $PLATFORM_DIR/lib.sh не объявил STEP_ORDER" >&2
+        return 1
+    }
+    declare -p FINISH_NOTES >/dev/null 2>&1 || {
+        echo "install: $PLATFORM_DIR/lib.sh не объявил FINISH_NOTES" >&2
         return 1
     }
 }
