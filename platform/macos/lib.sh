@@ -57,6 +57,10 @@ platform_configs() {
     echo "iterm2:  default profile set to 'Dotfiles'"
 }
 
+platform_pi_runtime() {
+    PI_RUNTIME_BIN="$(brew --prefix)/bin/pi"
+}
+
 platform_projects_extra() {
     uvx mcp-grafana --help >/dev/null 2>&1 ||
         echo "install: prewarm mcp-grafana не прошёл; скачается при первом запуске" >&2

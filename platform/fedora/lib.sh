@@ -111,7 +111,8 @@ platform_configs() {
 }
 
 platform_pi_runtime() {
-    npm install --global --prefix "$HOME/.local" --ignore-scripts @earendil-works/pi-coding-agent@1.3.0
+    npm install --global --prefix "$HOME/.local" --ignore-scripts @earendil-works/pi-coding-agent@1.6.1
+    PI_RUNTIME_BIN="$HOME/.local/bin/pi"
 }
 
 platform_after_unlock() {
