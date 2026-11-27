@@ -2,6 +2,8 @@
 # shellcheck disable=SC2034
 STEP_ORDER=(base keyboard git keepassxc configs credentials obsidian pi-agent projects neovim herdr)
 # shellcheck disable=SC2034
+STEPS_TAKING_ARGS=()
+# shellcheck disable=SC2034
 FINISH_NOTES=(
     "Happ: логин (TUN-режим и обход локальных сетей - см. ~/credentials/README.md)."
     "AirPlay-ресивер OFF: System Settings -> General -> AirDrop & Handoff (порты 5000/7000)."
@@ -18,7 +20,11 @@ require_platform() {
 seed_file() {
     local source="$REPOSITORY/$1" destination="$HOME/$2"
     [[ -f "$source" ]] || { echo "install: нет источника $source" >&2; return 1; }
-    [[ -e "$destination" ]] && return 0
+    if [[ -L "$destination" ]]; then
+        rm "$destination"
+    elif [[ -e "$destination" ]]; then
+        return 0
+    fi
     mkdir -p "$(dirname "$destination")"
     cp "$source" "$destination"
     echo "seeded:  $destination"
