@@ -561,18 +561,19 @@ report "adopt_clone_survives_single_clone_failure_via_retry" "$adopt_passed"
 source "$repository_root/platform/fedora/lib.sh"
 
 cache_dir="$fixture_root/prune-cache"
-mkdir -p "$cache_dir"
+mkdir -p "$cache_dir/extracted/nested"
 printf 'keep\n' >"$cache_dir/registered"
 printf 'drop\n' >"$cache_dir/foreign"
+printf 'drop\n' >"$cache_dir/extracted/nested/file"
 CACHE="$cache_dir"
 CACHE_FILES=("$cache_dir/registered")
 prune_rc=0
-prune_cache >/dev/null 2>&1 || prune_rc=$?
+( set -e; prune_cache ) >/dev/null 2>&1 || prune_rc=$?
 prune_passed=1
 (( prune_rc == 0 )) || prune_passed=0
 [[ -f "$cache_dir/registered" ]] || prune_passed=0
-[[ ! -e "$cache_dir/foreign" ]] || prune_passed=0
-report "prune_cache_removes_unregistered_files_only" "$prune_passed"
+[[ ! -e "$cache_dir/foreign" && ! -e "$cache_dir/extracted" ]] || prune_passed=0
+report "prune_cache_removes_unregistered_files_and_dirs" "$prune_passed"
 
 download_cache="$fixture_root/download-cache"
 mkdir -p "$download_cache"

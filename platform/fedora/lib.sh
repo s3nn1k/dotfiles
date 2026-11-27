@@ -72,12 +72,13 @@ set_output_name() {
 
 prune_cache() {
     local cached registered
+    [[ -n "$CACHE" && -d "$CACHE" ]] || return 0
     for cached in "$CACHE"/*; do
         [[ -e "$cached" || -L "$cached" ]] || continue
         for registered in ${CACHE_FILES[@]+"${CACHE_FILES[@]}"}; do
             [[ "$cached" == "$registered" ]] && continue 2
         done
-        rm -f -- "$cached"
+        rm -rf -- "$cached"
         echo "pruned:  $cached"
     done
 }
