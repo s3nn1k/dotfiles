@@ -30,7 +30,8 @@ main() {
     [[ -x "$CREDENTIALS/scripts/git-crypt-repo.sh" ]] ||
         fail "нет $CREDENTIALS/scripts/git-crypt-repo.sh; обнови ~/credentials (git pull)"
 
-    local key
+    local key had_key=false
+    [[ -f "$CREDENTIALS/.git/git-crypt/keys/default" ]] && had_key=true
     read -r -s -p "ключ credentials: " key
     echo
     export VAULT_KEY="$key"
@@ -40,6 +41,9 @@ main() {
         make init
         make unlock
     ) || {
+        if [[ "$had_key" == true ]]; then
+            fail 'unlock failed: ключ уже был установлен, make init/unlock упал по другой причине — проверь вручную'
+        fi
         rm -f "$CREDENTIALS/.git/git-crypt/keys/default"
         fail 'unlock failed: key not installed, repo still locked - re-run with the correct key'
     }
