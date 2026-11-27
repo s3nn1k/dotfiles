@@ -142,7 +142,7 @@ clone_repository() {
 }
 
 adopt_clone() {
-    local url="$1" destination="$2" temporary status_output tree_file repo_path
+    local url="$1" destination="$2" temporary status_output repo_path
     if [[ ! -d "$destination" || -L "$destination" ]]; then
         clone_repository "$url" "$destination"
         return
@@ -161,8 +161,7 @@ adopt_clone() {
         echo "install: adopt не удался: $destination" >&2
         return 1
     fi
-    tree_file="$temporary/tree"
-    if ! git -C "$temporary" ls-tree -d -r --name-only -z HEAD > "$tree_file"; then
+    if ! git -C "$temporary" ls-tree -d -r --name-only -z HEAD >/dev/null; then
         rm -rf "$temporary"
         echo "install: не удалось прочитать дерево репо для adopt: $destination" >&2
         return 1
@@ -174,8 +173,7 @@ adopt_clone() {
             echo "install: в $destination есть файл или ссылка по пути каталога репо: $repo_path — перенеси вручную и повтори" >&2
             return 1
         fi
-    done < "$tree_file"
-    rm -f "$tree_file"
+    done < <(git -C "$temporary" ls-tree -d -r --name-only -z HEAD)
     if ! rsync -a --ignore-existing "$temporary/" "$destination/"; then
         rm -rf "$temporary"
         rm -rf "$destination/.git"
