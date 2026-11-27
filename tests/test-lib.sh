@@ -161,5 +161,174 @@ clone_passed=1
 [[ -d "$clone_dir/.git" ]] || clone_passed=0
 report "clone_repository_missing_directory_cloned" "$clone_passed"
 
+
+# --- load_platform: фикстурный монорепо с платформой test ---------------------
+
+monorepo="$fixture_root/monorepo"
+mkdir -p "$monorepo/scripts" "$monorepo/install" "$monorepo/platform/test"
+cp "$repository_root/install/lib.sh" "$monorepo/install/lib.sh"
+cp "$repository_root/scripts/install.sh" "$monorepo/scripts/install.sh"
+
+cat >"$monorepo/platform/test/lib.sh" <<'EOF'
+# shellcheck shell=bash
+STEP_ORDER=(alpha beta)
+STEPS_TAKING_ARGS=(beta)
+FINISH_NOTES=("note-one" "note-two")
+require_platform() { :; }
+platform_preflight() { :; }
+platform_after_unlock() { :; }
+EOF
+
+cat >"$monorepo/install/steps.sh" <<'EOF'
+# shellcheck shell=bash
+run_alpha() { printf 'alpha-run\n'; }
+run_beta() { printf 'beta-run %s\n' "$*"; }
+EOF
+
+mkdir -p "$monorepo/platform/nolib"
+mkdir -p "$monorepo/platform/nostep" "$monorepo/platform/nohook"
+printf '# shellcheck shell=bash\nrequire_platform() { :; }\n' >"$monorepo/platform/nostep/lib.sh"
+cat >"$monorepo/platform/nohook/lib.sh" <<'EOF'
+# shellcheck shell=bash
+STEP_ORDER=(alpha beta)
+FINISH_NOTES=()
+EOF
+
+export FIXTURE_MONOREPO="$monorepo"
+
+run_source_case() {
+    local case_name="$1" expected_rc="$2" expected_stderr="$3" script="$4"
+    local rc=0 err passed=1
+    err="$(HOME="$home_dir" DOTFILES_PLATFORM=test bash -c "$script" 2>&1 >/dev/null)" || rc=$?
+    (( rc == expected_rc )) || passed=0
+    [[ "$err" == *"$expected_stderr"* ]] || passed=0
+    report "$case_name" "$passed"
+}
+
+run_source_case "load_platform_test_platform_loads_contract" 0 "" '
+    set -euo pipefail
+    source "$FIXTURE_MONOREPO/install/lib.sh"
+    load_platform
+    [[ "$PLATFORM_DIR" == "$FIXTURE_MONOREPO/platform/test" ]] || exit 9
+    declare -F require_platform >/dev/null || exit 9
+    declare -F platform_preflight >/dev/null || exit 9
+    declare -p STEP_ORDER >/dev/null 2>&1 || exit 9
+    declare -p FINISH_NOTES >/dev/null 2>&1 || exit 9
+'
+run_source_case "load_platform_missing_lib_fails" 1 "нет $monorepo/platform/nolib/lib.sh" '
+    set -euo pipefail
+    source "$FIXTURE_MONOREPO/install/lib.sh"
+    DOTFILES_PLATFORM=nolib load_platform
+'
+run_source_case "load_platform_lib_without_step_order_fails" 1 "не объявил STEP_ORDER" '
+    set -euo pipefail
+    source "$FIXTURE_MONOREPO/install/lib.sh"
+    DOTFILES_PLATFORM=nostep load_platform
+'
+run_source_case "load_platform_lib_without_require_platform_fails" 1 "не объявил require_platform" '
+    set -euo pipefail
+    source "$FIXTURE_MONOREPO/install/lib.sh"
+    DOTFILES_PLATFORM=nohook load_platform
+'
+
+uname_stub="$fixture_root/uname-stub"
+mkdir -p "$uname_stub"
+printf '#!/usr/bin/env bash\necho Plan9\n' >"$uname_stub/uname"
+chmod +x "$uname_stub/uname"
+unknown_err="$(HOME="$home_dir" PATH="$uname_stub:$PATH" bash -c '
+    set -euo pipefail
+    source "$FIXTURE_MONOREPO/install/lib.sh"
+    load_platform
+' 2>&1 >/dev/null)" && unknown_rc=0 || unknown_rc=$?
+unknown_passed=1
+(( unknown_rc == 1 )) || unknown_passed=0
+[[ "$unknown_err" == *"не знаю платформу Plan9"* ]] || unknown_passed=0
+report "load_platform_unknown_platform_via_uname_fails" "$unknown_passed"
+
+# --- диспетчер: разбор аргументов на шагах-заглушках --------------------------
+
+list_out="$(HOME="$home_dir" DOTFILES_PLATFORM=test bash "$monorepo/scripts/install.sh" --list 2>/dev/null)" && list_rc=0 || list_rc=$?
+list_passed=1
+(( list_rc == 0 )) || list_passed=0
+[[ "$list_out" == $'alpha\nbeta' ]] || list_passed=0
+report "install_list_prints_step_order" "$list_passed"
+
+run_install_case() {
+    local case_name="$1" expected_rc="$2" expected_stdout="$3" expected_stderr="$4"
+    shift 4
+    local out err rc=0 passed=1
+    out="$(HOME="$home_dir" DOTFILES_PLATFORM=test bash "$monorepo/scripts/install.sh" "$@" 2>"$fixture_root/install.err")" || rc=$?
+    err="$(cat "$fixture_root/install.err")"
+    (( rc == expected_rc )) || passed=0
+    [[ "$out" == *"$expected_stdout"* ]] || passed=0
+    [[ "$err" == *"$expected_stderr"* ]] || passed=0
+    report "$case_name" "$passed"
+}
+
+run_install_case "install_unknown_step_exits_two" 2 "" "неизвестный шаг: bogus" bogus
+run_install_case "install_args_to_step_without_allowlist_refused" 2 "" "шаг alpha не принимает аргументы: --whatever" alpha --whatever
+run_install_case "install_args_reach_allowed_step" 0 "beta-run --whatever" "" beta --whatever
+run_install_case "install_step_after_args_refused" 2 "" "не может быть вторым шагом" beta --whatever alpha
+
+full_out="$(HOME="$home_dir" DOTFILES_PLATFORM=test bash "$monorepo/scripts/install.sh" 2>"$fixture_root/install.err")" && full_rc=0 || full_rc=$?
+full_passed=1
+(( full_rc == 0 )) || full_passed=0
+[[ "$full_out" == *"alpha-run"* && "$full_out" == *"beta-run"* ]] || full_passed=0
+[[ "$full_out" == *"note-one"* && "$full_out" == *"note-two"* ]] || full_passed=0
+[[ "$full_out" == *"Секреты:"* ]] || full_passed=0
+report "install_full_run_executes_steps_and_finish_notes" "$full_passed"
+
+# --- unlock-gitcrypt: гард ключа git-crypt ------------------------------------
+
+credentials_repo="$home_dir/credentials"
+mkdir -p "$credentials_repo/scripts" "$credentials_repo/install" "$credentials_repo/platform/test" \
+    "$credentials_repo/.git/git-crypt/keys" "$credentials_repo/git"
+cp "$repository_root/scripts/unlock-gitcrypt.sh" "$credentials_repo/scripts/"
+cp "$repository_root/install/lib.sh" "$credentials_repo/install/"
+cp "$monorepo/platform/test/lib.sh" "$credentials_repo/platform/test/"
+printf '#!/usr/bin/env bash\n' >"$credentials_repo/scripts/git-crypt-repo.sh"
+chmod +x "$credentials_repo/scripts/git-crypt-repo.sh"
+printf 'plain\n' >"$credentials_repo/git/gitconfig"
+
+cat >"$stub_bin/make" <<'EOF'
+#!/usr/bin/env bash
+target=""
+for arg in "$@"; do target="$arg"; done
+if [[ "$target" == "unlock" && "${MAKE_STUB_UNLOCK_FAIL:-0}" == "1" ]]; then
+    exit 1
+fi
+exit 0
+EOF
+chmod +x "$stub_bin/make"
+
+run_unlock_case() {
+    local case_name="$1" expected_rc="$2" expected_stderr="$3" key_present="$4"
+    local rc=0 err passed=1
+    if [[ "$key_present" == true ]]; then
+        printf 'stale\n' >"$credentials_repo/.git/git-crypt/keys/default"
+    else
+        rm -f "$credentials_repo/.git/git-crypt/keys/default"
+    fi
+    err="$(printf 'ключ\n' | HOME="$home_dir" DOTFILES_PLATFORM=test MAKE_STUB_UNLOCK_FAIL=1 \
+        bash "$credentials_repo/scripts/unlock-gitcrypt.sh" 2>&1 >/dev/null)" || rc=$?
+    (( rc == expected_rc )) || passed=0
+    [[ "$err" == *"$expected_stderr"* ]] || passed=0
+    if [[ "$key_present" == true ]]; then
+        [[ -f "$credentials_repo/.git/git-crypt/keys/default" ]] || passed=0
+    else
+        [[ ! -e "$credentials_repo/.git/git-crypt/keys/default" ]] || passed=0
+    fi
+    report "$case_name" "$passed"
+}
+
+run_unlock_case "unlock_failure_without_key_removes_stale_key" 1 "key not installed" false
+run_unlock_case "unlock_failure_with_preinstalled_key_keeps_key" 1 "ключ уже был установлен" true
+
+unlock_rc=0
+printf 'ключ\n' | HOME="$home_dir" DOTFILES_PLATFORM=test bash "$credentials_repo/scripts/unlock-gitcrypt.sh" >/dev/null 2>&1 || unlock_rc=$?
+unlock_passed=1
+(( unlock_rc == 0 )) || unlock_passed=0
+report "unlock_success_path_with_stubbed_make" "$unlock_passed"
+
 echo "итог: $((case_index - failures))/$case_index кейсов ok, $failures FAIL"
 (( failures == 0 )) || exit 1
