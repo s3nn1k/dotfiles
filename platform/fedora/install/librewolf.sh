@@ -1,23 +1,6 @@
 # shellcheck shell=bash
 LIBREWOLF_CONFIG_HOME="$PLATFORM_DIR/librewolf"
 
-librewolf_installed() {
-    command -v librewolf >/dev/null 2>&1
-}
-
-install_librewolf() {
-    if librewolf_installed; then
-        echo "librewolf уже установлен"
-        return 0
-    fi
-    download https://repo.librewolf.net/librewolf.repo \
-        0706a3f9295f538e3f590fa738fc254884eb58182c93e9ed0bdf4a20d395a392 "$CACHE/librewolf.repo"
-    if [[ ! -f /etc/yum.repos.d/librewolf.repo ]]; then
-        sudo install -D -m 644 "$CACHE/librewolf.repo" /etc/yum.repos.d/librewolf.repo
-    fi
-    sudo dnf install -y librewolf
-}
-
 find_librewolf_profiles() {
     local profile_root profile_directory
     for profile_root in "$CONFIGURATION_HOME/librewolf/librewolf" "$HOME/.librewolf"; do
@@ -56,7 +39,6 @@ warn_orphaned_autoconfig() {
 }
 
 run_librewolf() {
-    install_librewolf
     install_librewolf_configs
     install_librewolf_policies
     warn_orphaned_autoconfig

@@ -87,8 +87,6 @@ platform_preflight() {
 }
 
 platform_git_setup() {
-    sudo dnf install -y git git-crypt gh glab
-
     link_config "$PLATFORM_DIR/systemd/user/ssh-agent.service" "$CONFIGURATION_HOME/systemd/user/ssh-agent.service"
     link_config "$PLATFORM_DIR/systemd/user/git-sync.service" "$CONFIGURATION_HOME/systemd/user/git-sync.service"
     link_config "$PLATFORM_DIR/systemd/user/git-sync.timer" "$CONFIGURATION_HOME/systemd/user/git-sync.timer"

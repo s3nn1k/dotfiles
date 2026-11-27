@@ -101,11 +101,7 @@ trim_firewall_zone() {
 }
 
 enable_security_updates() {
-    local installed=false config_written=false
-    if ! rpm -q dnf5-plugin-automatic >/dev/null 2>&1; then
-        sudo dnf install -y dnf5-plugin-automatic >/dev/null
-        installed=true
-    fi
+    local config_written=false
     if install_root_file_if_changed "/etc/dnf/automatic.conf" <<'EOF'
 [commands]
 upgrade_type = security
@@ -120,7 +116,7 @@ EOF
         config_written=true
     fi
     sudo systemctl enable --now dnf5-automatic.timer >/dev/null
-    if [[ "$installed" == true || "$config_written" == true ]]; then
+    if [[ "$config_written" == true ]]; then
         echo "hardening: автообновления безопасности включены (dnf5-automatic.timer)"
     fi
 }
@@ -241,11 +237,7 @@ configure_dnf_and_banners() {
 }
 
 configure_auditd() {
-    local installed=false rules_replaced=false rules_written=false readback
-    if ! rpm -q audit-rules >/dev/null 2>&1; then
-        sudo dnf install -y audit-rules >/dev/null
-        installed=true
-    fi
+    local rules_replaced=false rules_written=false readback
     if sudo test -f /etc/audit/rules.d/audit.rules &&
         sudo grep -q '^-a task,never' /etc/audit/rules.d/audit.rules; then
         [[ -f /usr/share/audit-rules/10-base-config.rules ]] || {
@@ -279,7 +271,7 @@ EOF
     then
         rules_written=true
     fi
-    if [[ "$installed" == true || "$rules_replaced" == true || "$rules_written" == true ]]; then
+    if [[ "$rules_replaced" == true || "$rules_written" == true ]]; then
         sudo augenrules --load >/dev/null
         readback="$(sudo auditctl -l 2>/dev/null | head -1 || true)"
         if [[ -z "$readback" || "$readback" == "-a never,task" ]]; then

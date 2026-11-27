@@ -35,8 +35,9 @@ git clone https://github.com/s3nn1k/dotfiles.git ~/dotfiles
   шаги configs, git, herdr, neovim, pi-agent, projects, credentials, obsidian.
 - `platform/<платформа>/lib.sh` - гард платформы, STEP_ORDER, FINISH_NOTES и хуки
   (preflight, git, herdr, configs, pi-runtime, projects, after-unlock).
-- `platform/fedora/` - Sway, foot, waybar, rofi, mihomo, docker, librewolf, темы,
-  kanata-раскладка, systemd-юниты ssh-agent и git-sync.
+- `platform/fedora/` - Sway, foot, waybar, rofi, mihomo, темы, kanata-раскладка,
+  systemd-юниты ssh-agent и git-sync; пакеты всех шагов ставит шаг `base` (список зеркален
+  Brewfile), docker - сервис и группа, librewolf - конфиги и политики.
 - `platform/macos/` - Brewfile (весь софт, включая pi), aerospace, iTerm2.
 - `zshrc`, `zprofile`, `gitconfig`, `psqlrc`, `herdr/`, `omp/`, `keepassxc/` - общие
   конфиги, линкуются или seed-ятся в дом.
