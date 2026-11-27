@@ -12,13 +12,17 @@ FINISH_NOTES=(
     "Если herdr/config.toml обновлялся: herdr server reload-config (сервер конфиг сам не перечитывает)."
 )
 
+# TODO: убрать шаблон, когда обе машины переедут на ~/dotfiles и старый каталог dotfiles-mac будет удалён
+# shellcheck disable=SC2034
+LEGACY_LINK_PATTERN='*/dotfiles-mac/*'
+
 require_platform() {
     [[ "$(uname -s)" == Darwin ]] || { echo "install: требуется macOS" >&2; return 1; }
     [[ "$EUID" != 0 ]] || { echo "install: запускай без sudo" >&2; return 1; }
 }
 
 seed_file() {
-    local source="$REPOSITORY/$1" destination="$HOME/$2" extra_allowed="${3:-}"
+    local source="$REPOSITORY/$1" destination="$HOME/$2" extra_allowed="${3:-${LEGACY_LINK_PATTERN:-}}"
     [[ -f "$source" ]] || { echo "install: нет источника $source" >&2; return 1; }
     if [[ -L "$destination" ]]; then
         symlink_is_ours "$destination" "$extra_allowed" || return 1

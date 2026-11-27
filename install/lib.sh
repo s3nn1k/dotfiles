@@ -42,7 +42,7 @@ symlink_is_ours() {
 }
 
 link_config() {
-    local source="$1" destination="$2" extra_allowed="${3:-}"
+    local source="$1" destination="$2" extra_allowed="${3:-${LEGACY_LINK_PATTERN:-}}"
     local resolved_source
     [[ -f "$source" || -d "$source" ]] || { echo "install: нет источника $source" >&2; return 1; }
     resolved_source="$(readlink -f "$source")" || {

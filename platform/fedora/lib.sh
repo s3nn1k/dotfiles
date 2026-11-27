@@ -10,6 +10,10 @@ FINISH_NOTES=(
     "VPN: смена подписки - ~/credentials/mihomo/subscription-url + scripts/install.sh mihomo, панель http://127.0.0.1:9090/ui."
 )
 
+# TODO: убрать шаблон, когда обе машины переедут на ~/dotfiles и старый каталог dotfiles-fedora будет удалён
+# shellcheck disable=SC2034
+LEGACY_LINK_PATTERN='*/dotfiles-fedora/*'
+
 require_platform() {
     [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || {
         echo "install: требуется Fedora Sway x86_64" >&2

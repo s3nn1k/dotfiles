@@ -145,6 +145,28 @@ printf 'mine\n' >"$home_dir/.psqlrc"
 run_link_case "link_real_file_refused" "$repo/zshrc" "$home_dir/.psqlrc" 1 ""
 run_link_case "link_missing_source_refused" "$repo/absent" "$home_dir/.absent" 1 ""
 
+legacy_dir="$fixture_root/dotfiles-fedora"
+mkdir -p "$legacy_dir"
+printf 'legacy\n' >"$legacy_dir/gitconfig"
+ln -s "$legacy_dir/gitconfig" "$home_dir/.legacy-gitconfig"
+LEGACY_LINK_PATTERN='*/dotfiles-fedora/*'
+legacy_link_rc=0
+link_config "$repo/gitconfig-v2" "$home_dir/.legacy-gitconfig" >/dev/null 2>&1 || legacy_link_rc=$?
+legacy_link_passed=1
+(( legacy_link_rc == 0 )) || legacy_link_passed=0
+[[ "$(readlink -f "$home_dir/.legacy-gitconfig")" == "$repo/gitconfig-v2" ]] || legacy_link_passed=0
+report "link_legacy_symlink_retargeted_by_default_pattern" "$legacy_link_passed"
+
+ln -s "$legacy_dir/gitconfig" "$home_dir/.legacy-zshrc"
+legacy_nopattern_rc=0
+LEGACY_LINK_PATTERN=
+link_config "$repo/zshrc" "$home_dir/.legacy-zshrc" >/dev/null 2>&1 || legacy_nopattern_rc=$?
+legacy_nopattern_passed=1
+(( legacy_nopattern_rc == 1 )) || legacy_nopattern_passed=0
+[[ "$(readlink "$home_dir/.legacy-zshrc")" == "$legacy_dir/gitconfig" ]] || legacy_nopattern_passed=0
+report "link_legacy_symlink_refused_without_pattern" "$legacy_nopattern_passed"
+unset LEGACY_LINK_PATTERN
+
 pull_dir="$fixture_root/pull-repo"
 mkdir -p "$pull_dir"
 run_git_case "pull_once_success_reports_updated" ok 0 "$pull_dir"
@@ -370,6 +392,17 @@ mkdir -p "$fixture_root/dotfiles-mac"
 printf 'legacy\n' >"$fixture_root/dotfiles-mac/keepassxc.ini"
 ln -s "$fixture_root/dotfiles-mac/keepassxc.ini" "$home_dir/seed/legacy.ini"
 run_seed_case "seed_legacy_link_replaced_by_pattern" "seed/legacy.ini" 0 true "*/dotfiles-mac/*" ""
+
+ln -s "$fixture_root/dotfiles-mac/keepassxc.ini" "$home_dir/seed/legacy-default.ini"
+run_seed_case "seed_legacy_link_replaced_by_default_pattern" "seed/legacy-default.ini" 0 true "" ""
+
+ln -s "$fixture_root/dotfiles-mac/keepassxc.ini" "$home_dir/seed/legacy-nopattern.ini"
+seed_nopattern_rc=0
+HOME="$home_dir" LEGACY_LINK_PATTERN= seed_file zshrc seed/legacy-nopattern.ini >/dev/null 2>&1 || seed_nopattern_rc=$?
+seed_nopattern_passed=1
+(( seed_nopattern_rc == 1 )) || seed_nopattern_passed=0
+[[ -L "$home_dir/seed/legacy-nopattern.ini" && "$(readlink "$home_dir/seed/legacy-nopattern.ini")" == "$fixture_root/dotfiles-mac/keepassxc.ini" ]] || seed_nopattern_passed=0
+report "seed_legacy_link_refused_without_pattern" "$seed_nopattern_passed"
 
 ln -s "$fixture_root/foreign" "$home_dir/seed/foreign.ini"
 run_seed_case "seed_foreign_symlink_refused" "seed/foreign.ini" 1 false "" ""
