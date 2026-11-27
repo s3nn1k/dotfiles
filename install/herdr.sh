@@ -7,4 +7,6 @@ run_herdr() {
     herdr integration install pi >/dev/null 2>&1 || true
 
     install_command "$REPOSITORY/herdr/bin/herdr-ws.sh" herdr-ws
+
+    rm -f "$LOCAL_BIN/herdr-agent-rename"
 }
