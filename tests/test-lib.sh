@@ -382,6 +382,23 @@ unlock_passed=1
 (( unlock_rc == 0 )) || unlock_passed=0
 report "unlock_success_path_with_stubbed_make" "$unlock_passed"
 
+git init -q "$credentials_repo" 2>/dev/null
+git -C "$credentials_repo" config core.hooksPath "$fixture_root/legacy-hooks"
+legacy_hooks_rc=0
+printf 'ключ\n' | HOME="$home_dir" DOTFILES_PLATFORM=test bash "$credentials_repo/scripts/unlock-gitcrypt.sh" >/dev/null 2>&1 || legacy_hooks_rc=$?
+legacy_hooks_passed=1
+(( legacy_hooks_rc == 0 )) || legacy_hooks_passed=0
+[[ -z "$(git -C "$credentials_repo" config --get core.hooksPath 2>/dev/null || true)" ]] || legacy_hooks_passed=0
+report "unlock_drops_legacy_hooks_path_outside_credentials" "$legacy_hooks_passed"
+
+git -C "$credentials_repo" config core.hooksPath hooks
+own_hooks_rc=0
+printf 'ключ\n' | HOME="$home_dir" DOTFILES_PLATFORM=test bash "$credentials_repo/scripts/unlock-gitcrypt.sh" >/dev/null 2>&1 || own_hooks_rc=$?
+own_hooks_passed=1
+(( own_hooks_rc == 0 )) || own_hooks_passed=0
+[[ "$(git -C "$credentials_repo" config --get core.hooksPath)" == hooks ]] || own_hooks_passed=0
+report "unlock_keeps_repository_relative_hooks_path" "$own_hooks_passed"
+
 
 # shellcheck source=/dev/null
 source "$repository_root/platform/macos/lib.sh"
