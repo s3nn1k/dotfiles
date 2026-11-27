@@ -63,6 +63,9 @@ case "$1" in
   status)
     [[ -n "${GIT_STUB_STATUS:-}" ]] && printf '%s\n' "$GIT_STUB_STATUS"
     ;;
+  ls-tree)
+    [[ -n "${GIT_STUB_TREE:-}" ]] && printf '%s\n' "$GIT_STUB_TREE"
+    ;;
 esac
 exit 0
 EOF
@@ -507,6 +510,35 @@ adopt_passed=1
 [[ "$adopt_err" == *"adopt не удался: $adopt_fail_dir"* ]] || adopt_passed=0
 [[ -z "$(ls -d "$adopt_tmp"/dotfiles-adopt.* 2>/dev/null || true)" ]] || adopt_passed=0
 report "adopt_clone_rsync_failure_cleans_and_fails" "$adopt_passed"
+
+adopt_conflict_dir="$fixture_root/adopt-conflict-dir"
+mkdir -p "$adopt_conflict_dir"
+printf 'state\n' >"$adopt_conflict_dir/extensions"
+export GIT_STUB_TREE="extensions"
+adopt_err="$(HOME="$home_dir" TMPDIR="$adopt_tmp" adopt_clone https://example.com/pi "$adopt_conflict_dir" 2>&1 >/dev/null)" && adopt_rc=0 || adopt_rc=$?
+unset GIT_STUB_TREE
+adopt_passed=1
+(( adopt_rc == 1 )) || adopt_passed=0
+[[ ! -e "$adopt_conflict_dir/.git" ]] || adopt_passed=0
+[[ "$(ls -A "$adopt_conflict_dir")" == "extensions" ]] || adopt_passed=0
+[[ "$(cat "$adopt_conflict_dir/extensions")" == "state" ]] || adopt_passed=0
+[[ "$adopt_err" == *"есть файл или ссылка по пути каталога репо: extensions"* ]] || adopt_passed=0
+[[ -z "$(ls -d "$adopt_tmp"/dotfiles-adopt.* 2>/dev/null || true)" ]] || adopt_passed=0
+report "adopt_clone_file_at_repo_dir_path_refused" "$adopt_passed"
+
+adopt_conflict_link_dir="$fixture_root/adopt-conflict-link"
+mkdir -p "$adopt_conflict_link_dir" "$fixture_root/real-extensions"
+ln -s "$fixture_root/real-extensions" "$adopt_conflict_link_dir/extensions"
+export GIT_STUB_TREE="extensions"
+adopt_err="$(HOME="$home_dir" TMPDIR="$adopt_tmp" adopt_clone https://example.com/pi "$adopt_conflict_link_dir" 2>&1 >/dev/null)" && adopt_rc=0 || adopt_rc=$?
+unset GIT_STUB_TREE
+adopt_passed=1
+(( adopt_rc == 1 )) || adopt_passed=0
+[[ -L "$adopt_conflict_link_dir/extensions" ]] || adopt_passed=0
+[[ "$(readlink "$adopt_conflict_link_dir/extensions")" == "$fixture_root/real-extensions" ]] || adopt_passed=0
+[[ "$adopt_err" == *"есть файл или ссылка по пути каталога репо: extensions"* ]] || adopt_passed=0
+[[ -z "$(ls -d "$adopt_tmp"/dotfiles-adopt.* 2>/dev/null || true)" ]] || adopt_passed=0
+report "adopt_clone_symlink_at_repo_dir_path_refused" "$adopt_passed"
 
 : >"$git_stub_log"
 export GIT_STUB_FAIL_FIRST="1"

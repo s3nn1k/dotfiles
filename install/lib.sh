@@ -142,14 +142,31 @@ clone_repository() {
 }
 
 adopt_clone() {
-    local url="$1" destination="$2" temporary status_output
+    local url="$1" destination="$2" temporary status_output repo_tree repo_path
     if [[ ! -d "$destination" || -d "$destination/.git" || -L "$destination" ]]; then
         clone_repository "$url" "$destination"
         return
     fi
     temporary="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-adopt.XXXXXX")"
-    if ! retry "клон не прошёл" "$url" clone_once "$url" "$temporary" \
-        || ! rsync -a --ignore-existing "$temporary/" "$destination/"; then
+    if ! retry "клон не прошёл" "$url" clone_once "$url" "$temporary"; then
+        rm -rf "$temporary"
+        echo "install: adopt не удался: $destination" >&2
+        return 1
+    fi
+    repo_tree="$(git -C "$temporary" ls-tree -d -r --name-only HEAD)" || {
+        rm -rf "$temporary"
+        echo "install: не удалось прочитать дерево репо для adopt: $destination" >&2
+        return 1
+    }
+    while IFS= read -r repo_path; do
+        if [[ -L "$destination/$repo_path" ]] ||
+            [[ -e "$destination/$repo_path" && ! -d "$destination/$repo_path" ]]; then
+            rm -rf "$temporary"
+            echo "install: в $destination есть файл или ссылка по пути каталога репо: $repo_path — перенеси вручную и повтори" >&2
+            return 1
+        fi
+    done <<< "$repo_tree"
+    if ! rsync -a --ignore-existing "$temporary/" "$destination/"; then
         rm -rf "$temporary"
         rm -rf "$destination/.git"
         echo "install: adopt не удался: $destination" >&2
