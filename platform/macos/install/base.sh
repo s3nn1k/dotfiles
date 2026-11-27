@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-run_brew() {
+run_base() {
     if ! xcode-select -p >/dev/null 2>&1; then
         echo "CLT: missing — installer opened, click through (waiting)…"
         xcode-select --install >/dev/null 2>&1 || true
@@ -29,7 +29,7 @@ run_brew() {
     for tap in hashicorp/tap int128/kubelogin jandedobbeleer/oh-my-posh nikitabobko/tap; do
         brew trust "$tap" >/dev/null 2>&1 || true
     done
-    brew bundle --file "$REPOSITORY/Brewfile"
+    brew bundle --file "$PLATFORM_DIR/Brewfile"
     chmod g-w "$(brew --prefix)/share" 2>/dev/null || true
 
     local happ_bin="/Applications/Happ.app/Contents/MacOS" core

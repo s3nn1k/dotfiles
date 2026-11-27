@@ -2,3 +2,8 @@ __pycache__/
 sddm/theme/background.jpg
 sddm/theme/HackNerdFont-Regular.ttf
 keepassxc/keepassxc-local.ini
+.DS_Store
+*.backup*
+*.swp
+*~
+.claude
