@@ -162,8 +162,6 @@ clone_passed=1
 report "clone_repository_missing_directory_cloned" "$clone_passed"
 
 
-# --- load_platform: фикстурный монорепо с платформой test ---------------------
-
 monorepo="$fixture_root/monorepo"
 mkdir -p "$monorepo/scripts" "$monorepo/install" "$monorepo/platform/test"
 cp "$repository_root/install/lib.sh" "$monorepo/install/lib.sh"
@@ -245,8 +243,6 @@ unknown_passed=1
 [[ "$unknown_err" == *"не знаю платформу Plan9"* ]] || unknown_passed=0
 report "load_platform_unknown_platform_via_uname_fails" "$unknown_passed"
 
-# --- диспетчер: разбор аргументов на шагах-заглушках --------------------------
-
 list_out="$(HOME="$home_dir" DOTFILES_PLATFORM=test bash "$monorepo/scripts/install.sh" --list 2>/dev/null)" && list_rc=0 || list_rc=$?
 list_passed=1
 (( list_rc == 0 )) || list_passed=0
@@ -277,8 +273,6 @@ full_passed=1
 [[ "$full_out" == *"note-one"* && "$full_out" == *"note-two"* ]] || full_passed=0
 [[ "$full_out" == *"Секреты:"* ]] || full_passed=0
 report "install_full_run_executes_steps_and_finish_notes" "$full_passed"
-
-# --- unlock-gitcrypt: гард ключа git-crypt ------------------------------------
 
 credentials_repo="$home_dir/credentials"
 mkdir -p "$credentials_repo/scripts" "$credentials_repo/install" "$credentials_repo/platform/test" \
