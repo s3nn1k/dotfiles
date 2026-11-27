@@ -84,6 +84,7 @@ printf '#!/usr/bin/env bash\nexit 0\n' >"$stub_bin/sleep"
 chmod +x "$stub_bin/git" "$stub_bin/rsync" "$stub_bin/sleep"
 export GIT_STUB_FAIL_MARK="$fixture_root/clone-fail-mark"
 
+ORIGINAL_PATH="$PATH"
 export PATH="$stub_bin:$PATH"
 export GIT_STUB_LOG="$git_stub_log"
 export GIT_STUB_MODE="ok" GIT_STUB_ORIGIN=""
@@ -352,6 +353,10 @@ fi
 exit 0
 EOF
 chmod +x "$stub_bin/make"
+unlock_stub_bin="$fixture_root/unlock-bin"
+mkdir -p "$unlock_stub_bin"
+cp "$stub_bin/make" "$unlock_stub_bin/make"
+unlock_path="$unlock_stub_bin:$ORIGINAL_PATH"
 
 run_unlock_case() {
     local case_name="$1" expected_rc="$2" expected_stderr="$3" key_present="$4"
@@ -361,7 +366,7 @@ run_unlock_case() {
     else
         rm -f "$credentials_repo/.git/git-crypt/keys/default"
     fi
-    err="$(printf 'ключ\n' | HOME="$home_dir" DOTFILES_PLATFORM=test MAKE_STUB_UNLOCK_FAIL=1 \
+    err="$(printf 'ключ\n' | HOME="$home_dir" PATH="$unlock_path" DOTFILES_PLATFORM=test MAKE_STUB_UNLOCK_FAIL=1 \
         bash "$credentials_repo/scripts/unlock-gitcrypt.sh" 2>&1 >/dev/null)" || rc=$?
     (( rc == expected_rc )) || passed=0
     [[ "$err" == *"$expected_stderr"* ]] || passed=0
@@ -377,26 +382,26 @@ run_unlock_case "unlock_failure_without_key_removes_stale_key" 1 "key not instal
 run_unlock_case "unlock_failure_with_preinstalled_key_keeps_key" 1 "ключ уже был установлен" true
 
 unlock_rc=0
-printf 'ключ\n' | HOME="$home_dir" DOTFILES_PLATFORM=test bash "$credentials_repo/scripts/unlock-gitcrypt.sh" >/dev/null 2>&1 || unlock_rc=$?
+printf 'ключ\n' | HOME="$home_dir" PATH="$unlock_path" DOTFILES_PLATFORM=test bash "$credentials_repo/scripts/unlock-gitcrypt.sh" >/dev/null 2>&1 || unlock_rc=$?
 unlock_passed=1
 (( unlock_rc == 0 )) || unlock_passed=0
 report "unlock_success_path_with_stubbed_make" "$unlock_passed"
 
-git init -q "$credentials_repo" 2>/dev/null
-git -C "$credentials_repo" config core.hooksPath "$fixture_root/legacy-hooks"
+PATH="$ORIGINAL_PATH" git init -q "$credentials_repo" 2>/dev/null
+PATH="$ORIGINAL_PATH" git -C "$credentials_repo" config core.hooksPath "$fixture_root/legacy-hooks"
 legacy_hooks_rc=0
-printf 'ключ\n' | HOME="$home_dir" DOTFILES_PLATFORM=test bash "$credentials_repo/scripts/unlock-gitcrypt.sh" >/dev/null 2>&1 || legacy_hooks_rc=$?
+printf 'ключ\n' | HOME="$home_dir" PATH="$unlock_path" DOTFILES_PLATFORM=test bash "$credentials_repo/scripts/unlock-gitcrypt.sh" >/dev/null 2>&1 || legacy_hooks_rc=$?
 legacy_hooks_passed=1
 (( legacy_hooks_rc == 0 )) || legacy_hooks_passed=0
-[[ -z "$(git -C "$credentials_repo" config --get core.hooksPath 2>/dev/null || true)" ]] || legacy_hooks_passed=0
+[[ -z "$(PATH="$ORIGINAL_PATH" git -C "$credentials_repo" config --get core.hooksPath 2>/dev/null || true)" ]] || legacy_hooks_passed=0
 report "unlock_drops_legacy_hooks_path_outside_credentials" "$legacy_hooks_passed"
 
-git -C "$credentials_repo" config core.hooksPath hooks
+PATH="$ORIGINAL_PATH" git -C "$credentials_repo" config core.hooksPath hooks
 own_hooks_rc=0
-printf 'ключ\n' | HOME="$home_dir" DOTFILES_PLATFORM=test bash "$credentials_repo/scripts/unlock-gitcrypt.sh" >/dev/null 2>&1 || own_hooks_rc=$?
+printf 'ключ\n' | HOME="$home_dir" PATH="$unlock_path" DOTFILES_PLATFORM=test bash "$credentials_repo/scripts/unlock-gitcrypt.sh" >/dev/null 2>&1 || own_hooks_rc=$?
 own_hooks_passed=1
 (( own_hooks_rc == 0 )) || own_hooks_passed=0
-[[ "$(git -C "$credentials_repo" config --get core.hooksPath)" == hooks ]] || own_hooks_passed=0
+[[ "$(PATH="$ORIGINAL_PATH" git -C "$credentials_repo" config --get core.hooksPath)" == hooks ]] || own_hooks_passed=0
 report "unlock_keeps_repository_relative_hooks_path" "$own_hooks_passed"
 
 
