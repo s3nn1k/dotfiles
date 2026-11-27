@@ -1,4 +1,4 @@
-.PHONY: lint test install
+.PHONY: lint test install list-fedora list-macos
 lint:
 	for script in $$(find scripts install herdr platform -name '*.sh'); do bash -n "$$script" || exit 1; done
 	shellcheck $$(find scripts install herdr platform -name '*.sh')
@@ -10,3 +10,7 @@ test:
 	bash tests/test-lib.sh
 install:
 	./scripts/install.sh
+list-fedora:
+	DOTFILES_PLATFORM=fedora ./scripts/install.sh --list
+list-macos:
+	DOTFILES_PLATFORM=macos ./scripts/install.sh --list
