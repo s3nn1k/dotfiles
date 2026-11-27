@@ -2,6 +2,8 @@
 # shellcheck disable=SC2034
 STEP_ORDER=(base mihomo hardening keyboard git keepassxc configs themes shell credentials obsidian pi-agent projects neovim herdr docker librewolf cleanup)
 # shellcheck disable=SC2034
+STEPS_TAKING_ARGS=(cleanup)
+# shellcheck disable=SC2034
 FINISH_NOTES=(
     "Готово. Выйди из сессии и войди снова для zsh и группы docker."
     "LibreWolf: профили создай в панели браузера и перезапусти scripts/install.sh librewolf (user.js, тема и политики лягут в каждый профиль); закладки - Ctrl+Shift+O -> Export Bookmarks to HTML в ~/credentials/librewolf/bookmarks.<профиль>.html, на другой машине - Import Bookmarks from HTML того же файла."

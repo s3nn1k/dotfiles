@@ -17,6 +17,14 @@ for step_file in "$PLATFORM_DIR"/install/*.sh; do
 done
 shopt -u nullglob
 
+step_takes_args() {
+    local allowed
+    for allowed in ${STEPS_TAKING_ARGS[@]+"${STEPS_TAKING_ARGS[@]}"}; do
+        [[ "$allowed" == "$1" ]] && return 0
+    done
+    return 1
+}
+
 main() {
     local arg step_name full_run=false
     local -a selected=() forwarded=()
@@ -32,7 +40,7 @@ main() {
         for arg in "$@"; do
             if [[ " ${STEP_ORDER[*]} " == *" $arg "* ]]; then
                 if [[ ${#forwarded[@]} -gt 0 ]]; then
-                    echo "install: неизвестный шаг: $arg (см. --list)" >&2
+                    echo "install: аргументы уже переданы шагу ${selected[0]}; $arg не может быть вторым шагом" >&2
                     exit 2
                 fi
                 selected+=("$arg")
@@ -43,6 +51,10 @@ main() {
                 exit 2
             fi
         done
+        if [[ ${#forwarded[@]} -gt 0 ]] && ! step_takes_args "${selected[0]}"; then
+            echo "install: шаг ${selected[0]} не принимает аргументы: ${forwarded[*]}" >&2
+            exit 2
+        fi
     fi
 
     require_platform
@@ -60,7 +72,7 @@ main() {
     for note in ${FINISH_NOTES[@]+"${FINISH_NOTES[@]}"}; do
         printf '%s\n' "$note"
     done
-    printf '%s\n' "Секреты: scripts/unlock-gitcrypt.sh (ключ credentials) - раскладка, mihomo и права сами."
+    printf '%s\n' "Секреты: scripts/unlock-gitcrypt.sh (ключ credentials) — раскладка и права применяются сами."
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
