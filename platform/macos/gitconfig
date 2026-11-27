@@ -1,0 +1,38 @@
+[init]
+    defaultBranch = main
+[user]
+    useConfigOnly = true
+[credential "https://github.com"]
+    helper =
+    helper = !gh auth git-credential
+[include]
+    path = ~/.config/git/credentials.gitconfig
+[credential "https://gist.github.com"]
+    helper =
+    helper = !gh auth git-credential
+[alias]
+    br = branch
+    sw = switch
+    swc = switch -c
+
+    c = commit
+    cm = commit -m
+    ca = commit --amend --no-edit
+    resof = reset --soft HEAD~1
+
+    st = status -sb
+    l = log --oneline -10
+    d = diff
+    ds = diff --stat
+    dc = diff --cached
+    dcs = diff --cached --stat
+    sh = show
+    shn = show --name-only
+
+    f = fetch --prune
+    pul = !git pull origin $(git rev-parse --abbrev-ref HEAD)
+    pu = !git push -u origin $(git rev-parse --abbrev-ref HEAD)
+    puf = !git push -u --force origin $(git rev-parse --abbrev-ref HEAD)
+    rom = !git rebase $(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/main)
+
+    aliases = !git config --get-regexp ^alias.
