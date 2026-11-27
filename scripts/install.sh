@@ -68,6 +68,7 @@ main() {
     if [[ "$full_run" != true ]]; then
         return 0
     fi
+    platform_after_steps
     local note
     for note in ${FINISH_NOTES[@]+"${FINISH_NOTES[@]}"}; do
         printf '%s\n' "$note"

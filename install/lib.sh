@@ -171,6 +171,7 @@ platform_configs() { :; }
 platform_pi_runtime() { :; }
 platform_projects_extra() { :; }
 platform_after_unlock() { :; }
+platform_after_steps() { :; }
 
 load_platform() {
     if [[ -z "${DOTFILES_PLATFORM:-}" ]]; then

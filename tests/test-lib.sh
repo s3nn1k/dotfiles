@@ -218,6 +218,7 @@ FINISH_NOTES=("note-one" "note-two")
 require_platform() { :; }
 platform_preflight() { :; }
 platform_after_unlock() { :; }
+platform_after_steps() { printf 'after-steps\n'; }
 EOF
 
 cat >"$monorepo/install/steps.sh" <<'EOF'
@@ -315,7 +316,15 @@ full_passed=1
 [[ "$full_out" == *"alpha-run"* && "$full_out" == *"beta-run"* ]] || full_passed=0
 [[ "$full_out" == *"note-one"* && "$full_out" == *"note-two"* ]] || full_passed=0
 [[ "$full_out" == *"Секреты:"* ]] || full_passed=0
+[[ "$full_out" == *"after-steps"* ]] || full_passed=0
 report "install_full_run_executes_steps_and_finish_notes" "$full_passed"
+
+partial_out="$(HOME="$home_dir" DOTFILES_PLATFORM=test bash "$monorepo/scripts/install.sh" alpha 2>/dev/null)" && partial_rc=0 || partial_rc=$?
+partial_passed=1
+(( partial_rc == 0 )) || partial_passed=0
+[[ "$partial_out" == *"alpha-run"* ]] || partial_passed=0
+[[ "$partial_out" != *"after-steps"* ]] || partial_passed=0
+report "install_partial_run_skips_after_steps_hook" "$partial_passed"
 
 credentials_repo="$home_dir/credentials"
 mkdir -p "$credentials_repo/scripts" "$credentials_repo/install" "$credentials_repo/platform/test" \
@@ -514,6 +523,39 @@ adopt_passed=1
 [[ "$(cat "$adopt_retry_dir/auth.json")" == "state" ]] || adopt_passed=0
 [[ "$adopt_out" == *"adopted: $adopt_retry_dir"* ]] || adopt_passed=0
 report "adopt_clone_survives_single_clone_failure_via_retry" "$adopt_passed"
+
+
+# shellcheck source=/dev/null
+source "$repository_root/platform/fedora/lib.sh"
+
+cache_dir="$fixture_root/prune-cache"
+mkdir -p "$cache_dir"
+printf 'keep\n' >"$cache_dir/registered"
+printf 'drop\n' >"$cache_dir/foreign"
+CACHE="$cache_dir"
+CACHE_FILES=("$cache_dir/registered")
+prune_rc=0
+prune_cache >/dev/null 2>&1 || prune_rc=$?
+prune_passed=1
+(( prune_rc == 0 )) || prune_passed=0
+[[ -f "$cache_dir/registered" ]] || prune_passed=0
+[[ ! -e "$cache_dir/foreign" ]] || prune_passed=0
+report "prune_cache_removes_unregistered_files_only" "$prune_passed"
+
+download_cache="$fixture_root/download-cache"
+mkdir -p "$download_cache"
+printf '#!/usr/bin/env bash\nout=""\nwhile (($#)); do\n  case "$1" in\n    --output) out="$2"; shift 2 ;;\n    *) shift ;;\n  esac\ndone\nprintf "payload\\n" >"$out"\n' >"$stub_bin/curl"
+chmod +x "$stub_bin/curl"
+payload_checksum="$(printf 'payload\n' | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
+CACHE="$download_cache"
+CACHE_FILES=()
+download_rc=0
+download "https://example.com/artifact" "$payload_checksum" "$download_cache/artifact" >/dev/null 2>&1 || download_rc=$?
+download_passed=1
+(( download_rc == 0 )) || download_passed=0
+[[ -f "$download_cache/artifact" ]] || download_passed=0
+[[ "${CACHE_FILES[*]}" == "$download_cache/artifact" ]] || download_passed=0
+report "download_registers_destination_in_cache_files" "$download_passed"
 
 echo "итог: $((case_index - failures))/$case_index кейсов ok, $failures FAIL"
 (( failures == 0 )) || exit 1

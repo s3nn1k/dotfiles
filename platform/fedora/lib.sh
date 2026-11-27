@@ -1,5 +1,7 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034
+CACHE_FILES=()
+# shellcheck disable=SC2034
 STEP_ORDER=(base mihomo hardening keyboard git keepassxc configs themes shell credentials obsidian pi-agent projects neovim herdr docker librewolf cleanup)
 # shellcheck disable=SC2034
 STEPS_TAKING_ARGS=(cleanup)
@@ -39,6 +41,7 @@ verify_checksum() {
 
 download() {
     local url="$1" checksum="$2" destination="$3"
+    CACHE_FILES+=("$destination")
     if [[ -f "$destination" ]] && checksum_matches "$checksum" "$destination"; then
         return
     fi
@@ -65,6 +68,18 @@ install_system_file() {
 set_output_name() {
     sed -i.bak -E "s/^output [^ ]+ scale /output $2 scale /" "$1/sway/output.conf"
     rm -f "$1/sway/output.conf.bak"
+}
+
+prune_cache() {
+    local cached registered
+    for cached in "$CACHE"/*; do
+        [[ -e "$cached" || -L "$cached" ]] || continue
+        for registered in ${CACHE_FILES[@]+"${CACHE_FILES[@]}"}; do
+            [[ "$cached" == "$registered" ]] && continue 2
+        done
+        rm -f -- "$cached"
+        echo "pruned:  $cached"
+    done
 }
 
 platform_preflight() {
@@ -123,4 +138,8 @@ platform_pi_runtime() {
 
 platform_after_unlock() {
     "$REPOSITORY/scripts/install.sh" mihomo
+}
+
+platform_after_steps() {
+    prune_cache
 }
