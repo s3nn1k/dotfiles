@@ -134,6 +134,24 @@ clone_repository() {
     fi
 }
 
+adopt_clone() {
+    local url="$1" destination="$2" temporary clone_rc=0
+    if [[ ! -d "$destination" || -d "$destination/.git" || -L "$destination" ]]; then
+        clone_repository "$url" "$destination"
+        return
+    fi
+    temporary="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-adopt.XXXXXX")"
+    git clone "$url" "$temporary" || clone_rc=$?
+    if (( clone_rc == 0 )); then
+        cp -R "$temporary"/. "$destination"/
+        echo "adopted: $destination"
+    else
+        echo "install: клон не прошёл: $url" >&2
+    fi
+    rm -rf "$temporary"
+    return "$clone_rc"
+}
+
 platform_preflight() { :; }
 platform_git_setup() { :; }
 platform_herdr_setup() { :; }
