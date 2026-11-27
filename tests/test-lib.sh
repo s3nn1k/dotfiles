@@ -324,5 +324,84 @@ unlock_passed=1
 (( unlock_rc == 0 )) || unlock_passed=0
 report "unlock_success_path_with_stubbed_make" "$unlock_passed"
 
+
+# shellcheck source=/dev/null
+source "$repository_root/platform/macos/lib.sh"
+
+run_seed_case() {
+    local case_name="$1" destination="$2" expected_rc="$3" expected_regular="$4" expected_pattern="$5"
+    local out rc=0 passed=1
+    out="$(HOME="$home_dir" seed_file zshrc "$destination" "$expected_pattern" 2>"$fixture_root/seed.err")" || rc=$?
+    (( rc == expected_rc )) || passed=0
+    if [[ "$expected_regular" == true ]]; then
+        [[ -f "$home_dir/$destination" && ! -L "$home_dir/$destination" ]] || passed=0
+        [[ "$(cat "$home_dir/$destination")" == "zshrc" ]] || passed=0
+    fi
+    [[ "$(cat "$fixture_root/seed.err")" == *"$6"* ]] || passed=0
+    report "$case_name" "$passed"
+}
+
+mkdir -p "$home_dir/seed"
+ln -s "$fixture_root/nowhere" "$home_dir/seed/dangling.ini"
+run_seed_case "seed_dangling_symlink_replaced_by_copy" "seed/dangling.ini" 0 true "" ""
+
+mkdir -p "$fixture_root/dotfiles-mac"
+printf 'legacy\n' >"$fixture_root/dotfiles-mac/keepassxc.ini"
+ln -s "$fixture_root/dotfiles-mac/keepassxc.ini" "$home_dir/seed/legacy.ini"
+run_seed_case "seed_legacy_link_replaced_by_pattern" "seed/legacy.ini" 0 true "*/dotfiles-mac/*" ""
+
+ln -s "$fixture_root/foreign" "$home_dir/seed/foreign.ini"
+run_seed_case "seed_foreign_symlink_refused" "seed/foreign.ini" 1 false "" ""
+[[ -L "$home_dir/seed/foreign.ini" && "$(readlink "$home_dir/seed/foreign.ini")" == "$fixture_root/foreign" ]] \
+    || report "seed_foreign_symlink_untouched" 0
+foreign_err="$(cat "$fixture_root/seed.err")"
+[[ "$foreign_err" == *"не наш симлинк"* ]] || report "seed_foreign_symlink_message" 0
+
+ln -s "$fixture_root/foreign" "$home_dir/seed/foreign-pattern.ini"
+run_seed_case "seed_nonmatching_pattern_refused" "seed/foreign-pattern.ini" 1 false "*/dotfiles-mac/*" ""
+
+printf 'original\n' >"$home_dir/seed/real.ini"
+run_seed_case "seed_real_file_preserved" "seed/real.ini" 0 false "" ""
+[[ "$(cat "$home_dir/seed/real.ini")" == "original" ]] || report "seed_real_file_content_kept" 0
+
+seed_rc=0
+seed_out="$(HOME="$home_dir" seed_file absent-file seed/absent.ini 2>"$fixture_root/seed.err")" || seed_rc=$?
+seed_passed=1
+(( seed_rc == 1 )) || seed_passed=0
+[[ "$(cat "$fixture_root/seed.err")" == *"нет источника"* ]] || seed_passed=0
+[[ ! -e "$home_dir/seed/absent.ini" ]] || seed_passed=0
+report "seed_missing_source_refused" "$seed_passed"
+
+adopt_state_dir="$fixture_root/adopt-state"
+mkdir -p "$adopt_state_dir"
+printf 'state\n' >"$adopt_state_dir/auth.json"
+adopt_out="$(HOME="$home_dir" adopt_clone https://example.com/pi "$adopt_state_dir" 2>/dev/null)" && adopt_rc=0 || adopt_rc=$?
+adopt_passed=1
+(( adopt_rc == 0 )) || adopt_passed=0
+[[ -d "$adopt_state_dir/.git" ]] || adopt_passed=0
+[[ "$(cat "$adopt_state_dir/auth.json")" == "state" ]] || adopt_passed=0
+[[ "$adopt_out" == "adopted: $adopt_state_dir" ]] || adopt_passed=0
+report "adopt_clone_state_dir_without_git_adopted" "$adopt_passed"
+
+adopt_repo_dir="$fixture_root/adopt-repo"
+mkdir -p "$adopt_repo_dir/.git"
+printf 'state\n' >"$adopt_repo_dir/auth.json"
+export GIT_STUB_ORIGIN="https://example.com/pi.git"
+adopt_out="$(HOME="$home_dir" adopt_clone https://example.com/pi "$adopt_repo_dir" 2>/dev/null)" && adopt_rc=0 || adopt_rc=$?
+export GIT_STUB_ORIGIN=""
+adopt_passed=1
+(( adopt_rc == 0 )) || adopt_passed=0
+[[ "$adopt_out" != *"adopted:"* ]] || adopt_passed=0
+[[ "$(cat "$adopt_repo_dir/auth.json")" == "state" ]] || adopt_passed=0
+report "adopt_clone_existing_repo_delegates_without_adopt" "$adopt_passed"
+
+adopt_fresh_dir="$fixture_root/adopt-fresh/nested"
+adopt_out="$(HOME="$home_dir" adopt_clone https://example.com/pi "$adopt_fresh_dir" 2>/dev/null)" && adopt_rc=0 || adopt_rc=$?
+adopt_passed=1
+(( adopt_rc == 0 )) || adopt_passed=0
+[[ -d "$adopt_fresh_dir/.git" ]] || adopt_passed=0
+[[ "$adopt_out" != *"adopted:"* ]] || adopt_passed=0
+report "adopt_clone_absent_directory_clones_normally" "$adopt_passed"
+
 echo "итог: $((case_index - failures))/$case_index кейсов ok, $failures FAIL"
 (( failures == 0 )) || exit 1
