@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034
-STEP_ORDER=(base mihomo hardening keyboard git keepassxc configs themes shell credentials obsidian projects neovim pi-agent herdr docker librewolf cleanup)
+STEP_ORDER=(base mihomo hardening keyboard git keepassxc configs themes shell credentials obsidian pi-agent projects neovim herdr docker librewolf cleanup)
 # shellcheck disable=SC2034
 FINISH_NOTES=(
     "Готово. Выйди из сессии и войди снова для zsh и группы docker."

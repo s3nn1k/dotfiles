@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034
-STEP_ORDER=(base keyboard git keepassxc configs credentials obsidian projects neovim pi-agent herdr)
+STEP_ORDER=(base keyboard git keepassxc configs credentials obsidian pi-agent projects neovim herdr)
 # shellcheck disable=SC2034
 FINISH_NOTES=(
     "Happ: логин (TUN-режим и обход локальных сетей - см. ~/credentials/README.md)."
