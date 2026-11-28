@@ -73,7 +73,9 @@ main() {
     for note in ${FINISH_NOTES[@]+"${FINISH_NOTES[@]}"}; do
         printf '%s\n' "$note"
     done
-    printf '%s\n' "Секреты: scripts/unlock-gitcrypt.sh (ключ credentials) — раскладка и права применяются сами."
+    if is_git_crypt_locked "$CREDENTIALS/git/gitconfig"; then
+        printf '%s\n' "Секреты заперты: scripts/unlock-gitcrypt.sh (ключ credentials)"
+    fi
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

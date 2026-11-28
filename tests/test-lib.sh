@@ -287,7 +287,7 @@ full_passed=1
 (( full_rc == 0 )) || full_passed=0
 [[ "$full_out" == *"alpha-run"* && "$full_out" == *"beta-run"* ]] || full_passed=0
 [[ "$full_out" == *"note-one"* && "$full_out" == *"note-two"* ]] || full_passed=0
-[[ "$full_out" == *"Секреты:"* ]] || full_passed=0
+[[ "$full_out" != *"Секреты"* ]] || full_passed=0
 [[ "$full_out" == *"after-steps"* ]] || full_passed=0
 report "install_full_run_executes_steps_and_finish_notes" "$full_passed"
 
@@ -362,6 +362,19 @@ unlock_passed=1
 (( unlock_rc == 0 )) || unlock_passed=0
 [[ ! -e "$credentials_repo/hooks" ]] || unlock_passed=0
 report "unlock_succeeds_without_hooks_dir" "$unlock_passed"
+
+full_out="$(HOME="$home_dir" DOTFILES_PLATFORM=test bash "$monorepo/scripts/install.sh" 2>/dev/null)" && full_rc=0 || full_rc=$?
+full_passed=1
+(( full_rc == 0 )) || full_passed=0
+[[ "$full_out" != *"Секреты"* ]] || full_passed=0
+report "install_full_run_unlocked_credentials_skips_secrets_hint" "$full_passed"
+
+printf '\000GITCRYPT' >"$credentials_repo/git/gitconfig"
+full_out="$(HOME="$home_dir" DOTFILES_PLATFORM=test bash "$monorepo/scripts/install.sh" 2>/dev/null)" && full_rc=0 || full_rc=$?
+full_passed=1
+(( full_rc == 0 )) || full_passed=0
+[[ "$full_out" == *"Секреты заперты: scripts/unlock-gitcrypt.sh (ключ credentials)"* ]] || full_passed=0
+report "install_full_run_locked_credentials_prints_secrets_hint" "$full_passed"
 
 
 run_seed_case() {
