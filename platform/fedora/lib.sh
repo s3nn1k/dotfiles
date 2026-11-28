@@ -2,7 +2,7 @@
 # shellcheck disable=SC2034
 CACHE_FILES=()
 # shellcheck disable=SC2034
-STEP_ORDER=(base mihomo hardening keyboard git keepassxc configs themes shell credentials obsidian projects neovim herdr docker librewolf cleanup)
+STEP_ORDER=(base mihomo hardening keyboard git keepassxc configs themes credentials obsidian projects neovim herdr docker librewolf cleanup)
 # shellcheck disable=SC2034
 STEPS_TAKING_ARGS=(cleanup)
 # shellcheck disable=SC2034
@@ -99,6 +99,16 @@ platform_herdr_setup() {
 }
 
 platform_configs() {
+    download https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v31.9.1/posh-linux-amd64 \
+        574074a4e84797180e0bda0d133da5f01fbda89ecdb450134c7e566b9a389212 "$CACHE/oh-my-posh"
+    install -m 755 "$CACHE/oh-my-posh" "$LOCAL_BIN/oh-my-posh"
+
+    local shell
+    shell="$(command -v zsh)"
+    if [[ "$(getent passwd "$(id -un)" | cut -d: -f7)" != "$shell" ]]; then
+        chsh -s "$shell"
+    fi
+
     install_command "$PLATFORM_DIR/swayidle/swayidle-laptop.py" swayidle-laptop
 
     local output
