@@ -32,6 +32,8 @@ run_base() {
     brew bundle --file "$PLATFORM_DIR/Brewfile"
     chmod g-w "$(brew --prefix)/share" 2>/dev/null || true
 
+    install_go_tools
+
     local happ_bin="/Applications/Happ.app/Contents/MacOS" core
     for core in tun/sing-box core/xray; do
         if [ -f "$happ_bin/$core" ] \

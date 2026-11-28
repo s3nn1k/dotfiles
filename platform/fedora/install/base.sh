@@ -23,6 +23,8 @@ run_base() {
         jq make postgresql rsync python3 pipx uv ripgrep fd-find wl-clipboard acl kubectl shellcheck \
         util-linux-user fontconfig google-noto-sans-fonts unzip gcc gcc-c++ golang cmake neovim
 
+    install_go_tools
+
     sudo dnf install -y \
         docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 

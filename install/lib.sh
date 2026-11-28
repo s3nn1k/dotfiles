@@ -8,6 +8,22 @@ CONFIGURATION_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 LOCAL_BIN="$HOME/.local/bin"
 # shellcheck disable=SC2034
 CREDENTIALS="$HOME/credentials"
+# shellcheck disable=SC2034
+GO_TOOLS=(
+    golang.org/x/tools/cmd/goimports
+    github.com/pressly/goose/v3/cmd/goose
+    golang.org/x/tools/gopls
+    github.com/jmattheis/goverter/cmd/goverter
+    github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
+    github.com/mgechev/revive
+)
+
+install_go_tools() {
+    local tool
+    for tool in "${GO_TOOLS[@]}"; do
+        go install "$tool@latest"
+    done
+}
 
 RETRY_STOP=255
 
