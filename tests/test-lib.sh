@@ -126,29 +126,6 @@ printf 'mine\n' >"$home_dir/.psqlrc"
 run_link_case "link_real_file_refused" "$repo/zshrc" "$home_dir/.psqlrc" 1 ""
 run_link_case "link_missing_source_refused" "$repo/absent" "$home_dir/.absent" 1 ""
 
-legacy_dir="$fixture_root/dotfiles-fedora"
-mkdir -p "$legacy_dir"
-printf 'legacy\n' >"$legacy_dir/gitconfig"
-ln -s "$legacy_dir/gitconfig" "$home_dir/.legacy-gitconfig"
-LEGACY_LINK_PATTERN='*/dotfiles-fedora/*'
-legacy_link_rc=0
-link_config "$repo/gitconfig-v2" "$home_dir/.legacy-gitconfig" >/dev/null 2>&1 || legacy_link_rc=$?
-legacy_link_passed=1
-(( legacy_link_rc == 0 )) || legacy_link_passed=0
-[[ "$(readlink -f "$home_dir/.legacy-gitconfig")" == "$repo/gitconfig-v2" ]] || legacy_link_passed=0
-report "link_legacy_symlink_retargeted_by_default_pattern" "$legacy_link_passed"
-
-ln -s "$legacy_dir/gitconfig" "$home_dir/.legacy-zshrc"
-legacy_nopattern_rc=0
-# shellcheck disable=SC2034
-LEGACY_LINK_PATTERN=
-link_config "$repo/zshrc" "$home_dir/.legacy-zshrc" >/dev/null 2>&1 || legacy_nopattern_rc=$?
-legacy_nopattern_passed=1
-(( legacy_nopattern_rc == 1 )) || legacy_nopattern_passed=0
-[[ "$(readlink "$home_dir/.legacy-zshrc")" == "$legacy_dir/gitconfig" ]] || legacy_nopattern_passed=0
-report "link_legacy_symlink_refused_without_pattern" "$legacy_nopattern_passed"
-unset LEGACY_LINK_PATTERN
-
 pull_dir="$fixture_root/pull-repo"
 mkdir -p "$pull_dir"
 run_git_case "pull_once_success_reports_updated" ok 0 "$pull_dir"
@@ -405,13 +382,6 @@ run_seed_case "seed_dangling_symlink_replaced_by_copy" "$home_dir/seed/dangling.
 
 ln -s "$repo/zshrc" "$home_dir/seed/own.ini"
 run_seed_case "seed_own_symlink_replaced_by_copy" "$home_dir/seed/own.ini" 0 true
-
-printf 'legacy\n' >"$legacy_dir/keepassxc.ini"
-ln -s "$legacy_dir/keepassxc.ini" "$home_dir/seed/legacy.ini"
-# shellcheck disable=SC2034
-LEGACY_LINK_PATTERN='*/dotfiles-fedora/*'
-run_seed_case "seed_legacy_symlink_replaced_by_default_pattern" "$home_dir/seed/legacy.ini" 0 true
-unset LEGACY_LINK_PATTERN
 
 ln -s "$fixture_root/foreign" "$home_dir/seed/foreign.ini"
 run_seed_case "seed_foreign_symlink_refused" "$home_dir/seed/foreign.ini" 1 false

@@ -23,6 +23,13 @@ git clone https://github.com/s3nn1k/dotfiles.git ~/dotfiles
 Платформа - из переменной `DOTFILES_PLATFORM`, иначе по uname. Повторный запуск
 идемпотентен: симлинки и seed-конфиги пропускаются, репозитории подтягиваются pull'ом.
 
+## Переезд со старого репо
+
+Fedora-машина со старым `~/dotfiles-fedora` (mac уже на `~/dotfiles`): перед первым
+запуском сними ссылки, ведущие в старый каталог, - `find ~ -name .git -prune -o -lname
+"*dotfiles-fedora*" -delete`, затем `scripts/install.sh`. Если на месте ссылки лежит
+реальный файл - перенеси его вручную.
+
 ## Секреты
 
 `scripts/unlock-gitcrypt.sh` - ключ credentials; после него раскладка секретов и права

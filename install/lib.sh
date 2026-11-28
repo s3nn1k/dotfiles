@@ -41,7 +41,7 @@ retry() {
 }
 
 symlink_is_ours() {
-    local destination="$1" extra_allowed="${2:-}" resolved_destination
+    local destination="$1" resolved_destination
     [[ -L "$destination" ]] || return 1
     if [[ ! -e "$destination" ]]; then
         return 0
@@ -50,9 +50,7 @@ symlink_is_ours() {
         echo "install: $destination неразрешимая ссылка; перенеси вручную и повтори" >&2
         return 1
     }
-    # shellcheck disable=SC2053
-    if [[ "$resolved_destination" == "$REPOSITORY"/* ]] ||
-        { [[ -n "$extra_allowed" ]] && [[ "$resolved_destination" == $extra_allowed ]]; }; then
+    if [[ "$resolved_destination" == "$REPOSITORY"/* ]]; then
         return 0
     fi
     echo "install: $destination не наш симлинк; перенеси вручную и повтори" >&2
@@ -60,7 +58,7 @@ symlink_is_ours() {
 }
 
 link_config() {
-    local source="$1" destination="$2" extra_allowed="${3:-${LEGACY_LINK_PATTERN:-}}"
+    local source="$1" destination="$2"
     local resolved_source
     [[ -f "$source" || -d "$source" ]] || { echo "install: нет источника $source" >&2; return 1; }
     resolved_source="$(readlink -f "$source")" || {
@@ -71,7 +69,7 @@ link_config() {
         if [[ -e "$destination" && "$(readlink -f "$destination" 2>/dev/null)" == "$resolved_source" ]]; then
             return 0
         fi
-        symlink_is_ours "$destination" "$extra_allowed" || return 1
+        symlink_is_ours "$destination" || return 1
         rm "$destination"
     elif [[ -e "$destination" ]]; then
         echo "install: $destination существует; перенеси вручную и повтори" >&2
@@ -90,7 +88,7 @@ seed_file() {
     local source="$REPOSITORY/$1" destination="$2"
     [[ -f "$source" ]] || { echo "install: нет источника $source" >&2; return 1; }
     if [[ -L "$destination" ]]; then
-        symlink_is_ours "$destination" "${LEGACY_LINK_PATTERN:-}" || return 1
+        symlink_is_ours "$destination" || return 1
         rm "$destination"
     elif [[ -e "$destination" ]]; then
         return 0

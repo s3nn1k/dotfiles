@@ -15,10 +15,6 @@ FINISH_NOTES=(
     "VPN: смена подписки - ~/credentials/mihomo/subscription-url + scripts/install.sh mihomo, панель http://127.0.0.1:9090/ui."
 )
 
-# TODO: убрать шаблон, когда обе машины переедут на ~/dotfiles и старый каталог dotfiles-fedora будет удалён
-# shellcheck disable=SC2034
-LEGACY_LINK_PATTERN='*/dotfiles-fedora/*'
-
 require_platform() {
     [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || {
         echo "install: требуется Fedora Sway x86_64" >&2
@@ -124,7 +120,7 @@ platform_configs() {
     output_line="output $output scale 2.25"
     mkdir -p "$CONFIGURATION_HOME/sway"
     if [[ -L "$output_conf" ]]; then
-        symlink_is_ours "$output_conf" "${LEGACY_LINK_PATTERN:-}" || return 1
+        symlink_is_ours "$output_conf" || return 1
         rm "$output_conf"
     elif [[ -e "$output_conf" && "$(head -n 1 "$output_conf" 2>/dev/null)" != "$output_header" ]] &&
         [[ "$(cat "$output_conf" 2>/dev/null)" != "$output_line" ]]; then
