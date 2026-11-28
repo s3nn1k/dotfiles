@@ -35,28 +35,6 @@ seed_file() {
     echo "seeded:  $destination"
 }
 
-platform_herdr_setup() {
-    local bridge_source="$HOME/pi-sandbox/platform/macos/launchagents/com.pi-sandbox-macos.herdr-bridge.plist"
-    local bridge_target="$HOME/Library/LaunchAgents/com.pi-sandbox-macos.herdr-bridge.plist"
-    [[ -f "$bridge_source" ]] || {
-        echo "install: нет $bridge_source - сначала запусти scripts/install.sh projects" >&2
-        return 1
-    }
-
-    local legacy_link
-    for legacy_link in herdr-ws-focus wt git-crypt-repo git-crypt-textconv credentials-setup git-cred-read; do
-        rm -f "$LOCAL_BIN/$legacy_link"
-    done
-    rm -rf "$HOME/.local/share/git-crypt"
-
-    launchctl bootout "gui/$(id -u)/com.s3nn1k.herdr-bridge" >/dev/null 2>&1 || true
-    launchctl bootout "gui/$(id -u)/com.pi-sandbox.herdr-bridge" >/dev/null 2>&1 || true
-    launchctl bootout "gui/$(id -u)/com.pi-sandbox-macos.herdr-bridge" >/dev/null 2>&1 || true
-    sed "s|__HOME__|$HOME|" "$bridge_source" > "$bridge_target.tmp"
-    mv -f "$bridge_target.tmp" "$bridge_target"
-    launchctl bootstrap "gui/$(id -u)" "$bridge_target" && echo "herdr-bridge: agent loaded"
-}
-
 platform_configs() {
     link_config "$PLATFORM_DIR/aerospace.toml" "$HOME/.aerospace.toml"
 
