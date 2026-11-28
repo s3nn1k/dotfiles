@@ -62,8 +62,9 @@ docker) повтори `scripts/install.sh projects`.
   `~/credentials/mihomo/subscription-url` + `scripts/install.sh mihomo`.
 - macOS: залогиниться в Happ (TUN-режим, обход локальных сетей); AirPlay-ресивер OFF
   (System Settings -> General -> AirDrop & Handoff); токены агента из
-  `~/credentials/agents-credentials/`; `mcp.json` -> `~/.pi/agent/mcp.json`; после правки
-  `herdr/config.toml` - `herdr server reload-config`.
+  `~/credentials/agents-credentials/`; токен Grafana для mcp.json - в
+  `~/credentials/pi/mcp.json` (раскладка сама); после правки `herdr/config.toml` -
+  `herdr server reload-config`.
 
 ## Связанные репо
 
