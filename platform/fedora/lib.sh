@@ -65,11 +65,6 @@ install_system_file() {
     sudo install -D -m 644 "$source" "$destination"
 }
 
-set_output_name() {
-    sed -i.bak -E "s/^output [^ ]+ scale /output $2 scale /" "$1/sway/output.conf"
-    rm -f "$1/sway/output.conf.bak"
-}
-
 prune_cache() {
     local cached registered
     [[ -n "$CACHE" && -d "$CACHE" ]] || return 0
@@ -110,9 +105,20 @@ platform_configs() {
         | if length == 1 then .[0] else error("expected one active eDP output") end
     ')" || { echo "install: нужен один активный eDP-экран; запусти из Sway" >&2; return 1; }
 
-    set_output_name "$PLATFORM_DIR" "$output"
+    local output_conf output_line
+    output_conf="$CONFIGURATION_HOME/sway/output.conf"
+    output_line="output $output scale 2.25"
+    if [[ -L "$output_conf" ]]; then
+        symlink_is_ours "$output_conf" || return 1
+        rm "$output_conf"
+    elif [[ -e "$output_conf" && "$(cat "$output_conf" 2>/dev/null)" != "$output_line" ]]; then
+        echo "install: $output_conf занят чужим содержимым; перенеси вручную и повтори" >&2
+        return 1
+    fi
+    [[ -e "$output_conf" ]] || printf '%s\n' "$output_line" > "$output_conf"
+
     local name
-    for name in sway/config sway/config.d/90-swayidle.conf sway/desktop.conf sway/output.conf \
+    for name in sway/config sway/config.d/90-swayidle.conf sway/desktop.conf \
         sway/background.conf swaylock/config foot/foot.ini rofi/config.rasi \
         waybar/config.jsonc waybar/style.css waybar/lang.sh waybar/mihomo-status.sh \
         dunst/dunstrc \
