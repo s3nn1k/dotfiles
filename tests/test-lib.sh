@@ -17,7 +17,6 @@ printf 'zshrc\n' >"$repo/zshrc"
 printf 'gitconfig\n' >"$repo/gitconfig"
 printf 'gitconfig-v2\n' >"$repo/gitconfig-v2"
 
-REPOSITORY="$repo"
 # shellcheck disable=SC2034
 LOCAL_BIN="$home_dir/.local/bin"
 # shellcheck source=/dev/null
