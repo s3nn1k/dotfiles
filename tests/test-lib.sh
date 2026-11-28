@@ -331,6 +331,11 @@ cp "$monorepo/platform/test/lib.sh" "$credentials_repo/platform/test/"
 printf '#!/usr/bin/env bash\n' >"$credentials_repo/scripts/git-crypt-repo.sh"
 chmod +x "$credentials_repo/scripts/git-crypt-repo.sh"
 printf 'plain\n' >"$credentials_repo/git/gitconfig"
+mkdir -p "$credentials_repo/hooks"
+printf '#!/usr/bin/env bash\n' >"$credentials_repo/hooks/pre-commit.sh"
+chmod 755 "$credentials_repo/hooks/pre-commit.sh"
+printf 'notes\n' >"$credentials_repo/hooks/README.txt"
+chmod 644 "$credentials_repo/hooks/README.txt"
 
 cat >"$stub_bin/make" <<'EOF'
 #!/usr/bin/env bash
@@ -370,6 +375,8 @@ unlock_rc=0
 printf 'ключ\n' | HOME="$home_dir" DOTFILES_PLATFORM=test bash "$credentials_repo/scripts/unlock-gitcrypt.sh" >/dev/null 2>&1 || unlock_rc=$?
 unlock_passed=1
 (( unlock_rc == 0 )) || unlock_passed=0
+[[ -x "$credentials_repo/hooks/pre-commit.sh" ]] || unlock_passed=0
+[[ ! -x "$credentials_repo/hooks/README.txt" ]] || unlock_passed=0
 report "unlock_success_path_with_stubbed_make" "$unlock_passed"
 
 

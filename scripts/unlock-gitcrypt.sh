@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# shellcheck shell=bash disable=SC2153
+# shellcheck shell=bash
 # shellcheck source=/dev/null
 source "$(dirname "${BASH_SOURCE[0]}")/../install/lib.sh"
 
@@ -25,7 +25,7 @@ treatment: cd $CREDENTIALS && make lock && make unlock (paste the new base64 key
 
 main() {
     [[ -d "$CREDENTIALS" ]] || fail "repository is missing: $CREDENTIALS"
-    chmod 700 "$CREDENTIALS"/scripts/*.sh 2>/dev/null || true
+    chmod 700 "$CREDENTIALS"/scripts/*.sh "$CREDENTIALS"/hooks/*.sh 2>/dev/null || true
     [[ -x "$CREDENTIALS/scripts/git-crypt-repo.sh" ]] ||
         fail "нет $CREDENTIALS/scripts/git-crypt-repo.sh; обнови ~/credentials (git pull)"
 
@@ -52,8 +52,8 @@ main() {
     platform_after_unlock
 
     find "$CREDENTIALS" -type d -exec chmod 700 {} +
-    find "$CREDENTIALS" -type f -not -path '*/scripts/*' -exec chmod 600 {} +
-    chmod 700 "$CREDENTIALS"/scripts/*.sh
+    find "$CREDENTIALS" -type f -not -path '*/scripts/*' -not -path '*/hooks/*' -exec chmod 600 {} +
+    chmod 700 "$CREDENTIALS"/scripts/*.sh "$CREDENTIALS"/hooks/*.sh
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
