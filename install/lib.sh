@@ -123,7 +123,7 @@ clone_repository() {
     local url="$1" destination="$2" origin
     if [[ -e "$destination" || -L "$destination" ]]; then
         [[ -d "$destination/.git" ]] || {
-            echo "install: unexpected directory: $destination" >&2
+            echo "install: $destination — не клон (нет .git); перенеси или удали каталог и повтори" >&2
             return 1
         }
         origin="$(git -C "$destination" remote get-url origin)" || {
@@ -138,54 +138,6 @@ clone_repository() {
     else
         mkdir -p "$(dirname "$destination")"
         retry "клон не прошёл" "$url" clone_once "$url" "$destination"
-    fi
-}
-
-adopt_clone() {
-    local url="$1" destination="$2" temporary status_output repo_path
-    if [[ ! -d "$destination" || -L "$destination" ]]; then
-        clone_repository "$url" "$destination"
-        return
-    fi
-    if [[ -L "$destination/.git" || -f "$destination/.git" ]]; then
-        echo "install: в $destination есть .git (файл или ссылка) — перенеси вручную и повтори" >&2
-        return 1
-    fi
-    if [[ -d "$destination/.git" ]]; then
-        clone_repository "$url" "$destination"
-        return
-    fi
-    temporary="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-adopt.XXXXXX")"
-    if ! retry "клон не прошёл" "$url" clone_once "$url" "$temporary"; then
-        rm -rf "$temporary"
-        echo "install: adopt не удался: $destination" >&2
-        return 1
-    fi
-    if ! git -C "$temporary" ls-tree -d -r --name-only -z HEAD >/dev/null; then
-        rm -rf "$temporary"
-        echo "install: не удалось прочитать дерево репо для adopt: $destination" >&2
-        return 1
-    fi
-    while IFS= read -r -d '' repo_path; do
-        if [[ -L "$destination/$repo_path" ]] ||
-            [[ -e "$destination/$repo_path" && ! -d "$destination/$repo_path" ]]; then
-            rm -rf "$temporary"
-            echo "install: в $destination есть файл или ссылка по пути каталога репо: $repo_path — перенеси вручную и повтори" >&2
-            return 1
-        fi
-    done < <(git -C "$temporary" ls-tree -d -r --name-only -z HEAD)
-    if ! rsync -a --ignore-existing "$temporary/" "$destination/"; then
-        rm -rf "$temporary"
-        rm -rf "$destination/.git"
-        echo "install: adopt не удался: $destination" >&2
-        return 1
-    fi
-    rm -rf "$temporary"
-    echo "adopted: $destination"
-    status_output="$(git -C "$destination" status --short 2>/dev/null)" || status_output=""
-    if [[ -n "$status_output" ]]; then
-        echo "adopt: локальные отличия от репо (не закоммичены)"
-        printf '%s\n' "$status_output"
     fi
 }
 

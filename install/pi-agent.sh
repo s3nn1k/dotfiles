@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 run_pi-agent() {
-    adopt_clone https://github.com/s3nn1k/pi-agent.git "$HOME/.pi/agent"
+    clone_repository https://github.com/s3nn1k/pi-agent.git "$HOME/.pi/agent"
 
     local node_version
     node_version="$(node -p 'process.versions.node' 2>/dev/null)" ||

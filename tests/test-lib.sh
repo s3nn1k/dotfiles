@@ -60,28 +60,11 @@ case "$1" in
       mkdir -p "${!#}/.git"
     fi
     ;;
-  status)
-    [[ -n "${GIT_STUB_STATUS:-}" ]] && printf '%s\n' "$GIT_STUB_STATUS"
-    ;;
-  ls-tree)
-    if [[ "${GIT_STUB_LS_TREE_FAIL:-0}" == "1" ]]; then
-      exit 1
-    fi
-    [[ -n "${GIT_STUB_TREE:-}" ]] && printf '%s\0' "$GIT_STUB_TREE"
-    ;;
 esac
 exit 0
 EOF
-cat >"$stub_bin/rsync" <<'EOF'
-#!/usr/bin/env bash
-if [[ "${RSYNC_STUB_FAIL:-0}" == "1" ]]; then
-  echo "rsync: stub failure" >&2
-  exit 1
-fi
-exec /usr/bin/rsync "$@"
-EOF
 printf '#!/usr/bin/env bash\nexit 0\n' >"$stub_bin/sleep"
-chmod +x "$stub_bin/git" "$stub_bin/rsync" "$stub_bin/sleep"
+chmod +x "$stub_bin/git" "$stub_bin/sleep"
 export GIT_STUB_FAIL_MARK="$fixture_root/clone-fail-mark"
 
 ORIGINAL_PATH="$PATH"
@@ -210,6 +193,15 @@ clone_passed=1
 (( clone_rc == 0 )) || clone_passed=0
 [[ -d "$clone_dir/.git" ]] || clone_passed=0
 report "clone_repository_missing_directory_cloned" "$clone_passed"
+
+clone_dir="$fixture_root/not-a-clone"
+mkdir -p "$clone_dir"
+clone_err="$(clone_repository "https://example.com/app.git" "$clone_dir" 2>&1 >/dev/null)" && clone_rc=0 || clone_rc=$?
+clone_passed=1
+(( clone_rc == 1 )) || clone_passed=0
+[[ "$clone_err" == *"$clone_dir — не клон (нет .git); перенеси или удали каталог и повтори"* ]] || clone_passed=0
+[[ -z "$(ls -A "$clone_dir")" ]] || clone_passed=0
+report "clone_repository_directory_without_git_refused" "$clone_passed"
 
 
 monorepo="$fixture_root/monorepo"
@@ -462,152 +454,6 @@ seed_passed=1
 [[ "$(cat "$fixture_root/seed.err")" == *"нет источника"* ]] || seed_passed=0
 [[ ! -e "$home_dir/seed/absent.ini" ]] || seed_passed=0
 report "seed_missing_source_refused" "$seed_passed"
-
-adopt_state_dir="$fixture_root/adopt-state"
-mkdir -p "$adopt_state_dir"
-printf 'state\n' >"$adopt_state_dir/auth.json"
-adopt_out="$(HOME="$home_dir" adopt_clone https://example.com/pi "$adopt_state_dir" 2>/dev/null)" && adopt_rc=0 || adopt_rc=$?
-adopt_passed=1
-(( adopt_rc == 0 )) || adopt_passed=0
-[[ -d "$adopt_state_dir/.git" ]] || adopt_passed=0
-[[ "$(cat "$adopt_state_dir/auth.json")" == "state" ]] || adopt_passed=0
-[[ "$adopt_out" == *"adopted: $adopt_state_dir"* ]] || adopt_passed=0
-report "adopt_clone_state_dir_without_git_adopted" "$adopt_passed"
-
-adopt_repo_dir="$fixture_root/adopt-repo"
-mkdir -p "$adopt_repo_dir/.git"
-printf 'state\n' >"$adopt_repo_dir/auth.json"
-export GIT_STUB_ORIGIN="https://example.com/pi.git"
-adopt_out="$(HOME="$home_dir" adopt_clone https://example.com/pi "$adopt_repo_dir" 2>/dev/null)" && adopt_rc=0 || adopt_rc=$?
-export GIT_STUB_ORIGIN=""
-adopt_passed=1
-(( adopt_rc == 0 )) || adopt_passed=0
-[[ "$adopt_out" != *"adopted:"* ]] || adopt_passed=0
-[[ "$(cat "$adopt_repo_dir/auth.json")" == "state" ]] || adopt_passed=0
-report "adopt_clone_existing_repo_delegates_without_adopt" "$adopt_passed"
-
-adopt_fresh_dir="$fixture_root/adopt-fresh/nested"
-adopt_out="$(HOME="$home_dir" adopt_clone https://example.com/pi "$adopt_fresh_dir" 2>/dev/null)" && adopt_rc=0 || adopt_rc=$?
-adopt_passed=1
-(( adopt_rc == 0 )) || adopt_passed=0
-[[ -d "$adopt_fresh_dir/.git" ]] || adopt_passed=0
-[[ "$adopt_out" != *"adopted:"* ]] || adopt_passed=0
-report "adopt_clone_absent_directory_clones_normally" "$adopt_passed"
-
-
-adopt_tmp="$fixture_root/tmp"
-mkdir -p "$adopt_tmp"
-
-adopt_modified_dir="$fixture_root/adopt-modified"
-mkdir -p "$adopt_modified_dir"
-printf 'local\n' >"$adopt_modified_dir/config.json"
-export GIT_STUB_STATUS=" M config.json"
-adopt_out="$(HOME="$home_dir" TMPDIR="$adopt_tmp" adopt_clone https://example.com/pi "$adopt_modified_dir" 2>/dev/null)" && adopt_rc=0 || adopt_rc=$?
-export GIT_STUB_STATUS=""
-adopt_passed=1
-(( adopt_rc == 0 )) || adopt_passed=0
-[[ "$(cat "$adopt_modified_dir/config.json")" == "local" ]] || adopt_passed=0
-[[ "$adopt_out" == *"adopt: локальные отличия от репо (не закоммичены)"* ]] || adopt_passed=0
-[[ "$adopt_out" == *" M config.json"* ]] || adopt_passed=0
-[[ -z "$(ls -d "$adopt_tmp"/dotfiles-adopt.* 2>/dev/null || true)" ]] || adopt_passed=0
-report "adopt_clone_modified_file_kept_and_reported" "$adopt_passed"
-
-adopt_link_dir="$fixture_root/adopt-link"
-mkdir -p "$adopt_link_dir"
-printf 'target\n' >"$fixture_root/link-target.txt"
-ln -s "$fixture_root/link-target.txt" "$adopt_link_dir/data.ini"
-adopt_out="$(HOME="$home_dir" TMPDIR="$adopt_tmp" adopt_clone https://example.com/pi "$adopt_link_dir" 2>/dev/null)" && adopt_rc=0 || adopt_rc=$?
-adopt_passed=1
-(( adopt_rc == 0 )) || adopt_passed=0
-[[ -L "$adopt_link_dir/data.ini" ]] || adopt_passed=0
-[[ "$(readlink "$adopt_link_dir/data.ini")" == "$fixture_root/link-target.txt" ]] || adopt_passed=0
-[[ "$(cat "$fixture_root/link-target.txt")" == "target" ]] || adopt_passed=0
-report "adopt_clone_symlink_kept_and_target_intact" "$adopt_passed"
-
-adopt_fail_dir="$fixture_root/adopt-fail"
-mkdir -p "$adopt_fail_dir"
-printf 'state\n' >"$adopt_fail_dir/auth.json"
-adopt_err="$(RSYNC_STUB_FAIL=1 HOME="$home_dir" TMPDIR="$adopt_tmp" adopt_clone https://example.com/pi "$adopt_fail_dir" 2>&1 >/dev/null)" && adopt_rc=0 || adopt_rc=$?
-adopt_passed=1
-(( adopt_rc == 1 )) || adopt_passed=0
-[[ ! -e "$adopt_fail_dir/.git" ]] || adopt_passed=0
-[[ "$(cat "$adopt_fail_dir/auth.json")" == "state" ]] || adopt_passed=0
-[[ "$adopt_err" == *"adopt не удался: $adopt_fail_dir"* ]] || adopt_passed=0
-[[ -z "$(ls -d "$adopt_tmp"/dotfiles-adopt.* 2>/dev/null || true)" ]] || adopt_passed=0
-report "adopt_clone_rsync_failure_cleans_and_fails" "$adopt_passed"
-
-adopt_conflict_dir="$fixture_root/adopt-conflict-dir"
-mkdir -p "$adopt_conflict_dir"
-printf 'state\n' >"$adopt_conflict_dir/extensions"
-export GIT_STUB_TREE="extensions"
-adopt_err="$(HOME="$home_dir" TMPDIR="$adopt_tmp" adopt_clone https://example.com/pi "$adopt_conflict_dir" 2>&1 >/dev/null)" && adopt_rc=0 || adopt_rc=$?
-unset GIT_STUB_TREE
-adopt_passed=1
-(( adopt_rc == 1 )) || adopt_passed=0
-[[ ! -e "$adopt_conflict_dir/.git" ]] || adopt_passed=0
-[[ "$(ls -A "$adopt_conflict_dir")" == "extensions" ]] || adopt_passed=0
-[[ "$(cat "$adopt_conflict_dir/extensions")" == "state" ]] || adopt_passed=0
-[[ "$adopt_err" == *"есть файл или ссылка по пути каталога репо: extensions"* ]] || adopt_passed=0
-[[ -z "$(ls -d "$adopt_tmp"/dotfiles-adopt.* 2>/dev/null || true)" ]] || adopt_passed=0
-report "adopt_clone_file_at_repo_dir_path_refused" "$adopt_passed"
-
-adopt_conflict_link_dir="$fixture_root/adopt-conflict-link"
-mkdir -p "$adopt_conflict_link_dir" "$fixture_root/real-extensions"
-ln -s "$fixture_root/real-extensions" "$adopt_conflict_link_dir/extensions"
-export GIT_STUB_TREE="extensions"
-adopt_err="$(HOME="$home_dir" TMPDIR="$adopt_tmp" adopt_clone https://example.com/pi "$adopt_conflict_link_dir" 2>&1 >/dev/null)" && adopt_rc=0 || adopt_rc=$?
-unset GIT_STUB_TREE
-adopt_passed=1
-(( adopt_rc == 1 )) || adopt_passed=0
-[[ -L "$adopt_conflict_link_dir/extensions" ]] || adopt_passed=0
-[[ "$(readlink "$adopt_conflict_link_dir/extensions")" == "$fixture_root/real-extensions" ]] || adopt_passed=0
-[[ "$adopt_err" == *"есть файл или ссылка по пути каталога репо: extensions"* ]] || adopt_passed=0
-[[ -z "$(ls -d "$adopt_tmp"/dotfiles-adopt.* 2>/dev/null || true)" ]] || adopt_passed=0
-report "adopt_clone_symlink_at_repo_dir_path_refused" "$adopt_passed"
-
-adopt_ls_tree_fail_dir="$fixture_root/adopt-lstree-fail"
-mkdir -p "$adopt_ls_tree_fail_dir"
-printf 'state\n' >"$adopt_ls_tree_fail_dir/auth.json"
-export GIT_STUB_LS_TREE_FAIL="1"
-adopt_err="$(HOME="$home_dir" TMPDIR="$adopt_tmp" adopt_clone https://example.com/pi "$adopt_ls_tree_fail_dir" 2>&1 >/dev/null)" && adopt_rc=0 || adopt_rc=$?
-unset GIT_STUB_LS_TREE_FAIL
-adopt_passed=1
-(( adopt_rc == 1 )) || adopt_passed=0
-[[ ! -e "$adopt_ls_tree_fail_dir/.git" ]] || adopt_passed=0
-[[ "$(cat "$adopt_ls_tree_fail_dir/auth.json")" == "state" ]] || adopt_passed=0
-[[ "$adopt_err" == *"не удалось прочитать дерево репо"* ]] || adopt_passed=0
-[[ -z "$(ls -d "$adopt_tmp"/dotfiles-adopt.* 2>/dev/null || true)" ]] || adopt_passed=0
-report "adopt_clone_ls_tree_failure_refused" "$adopt_passed"
-
-adopt_git_file_dir="$fixture_root/adopt-gitfile"
-mkdir -p "$adopt_git_file_dir"
-printf 'gitdir: elsewhere\n' >"$adopt_git_file_dir/.git"
-printf 'state\n' >"$adopt_git_file_dir/auth.json"
-adopt_err="$(HOME="$home_dir" TMPDIR="$adopt_tmp" adopt_clone https://example.com/pi "$adopt_git_file_dir" 2>&1 >/dev/null)" && adopt_rc=0 || adopt_rc=$?
-adopt_passed=1
-(( adopt_rc == 1 )) || adopt_passed=0
-[[ "$(cat "$adopt_git_file_dir/.git")" == "gitdir: elsewhere" ]] || adopt_passed=0
-[[ "$(ls -A "$adopt_git_file_dir")" == $'.git\nauth.json' ]] || adopt_passed=0
-[[ "$adopt_err" == *"перенеси вручную"* ]] || adopt_passed=0
-[[ -z "$(ls -d "$adopt_tmp"/dotfiles-adopt.* 2>/dev/null || true)" ]] || adopt_passed=0
-report "adopt_clone_git_file_refused" "$adopt_passed"
-
-: >"$git_stub_log"
-export GIT_STUB_FAIL_FIRST="1"
-adopt_retry_dir="$fixture_root/adopt-retry"
-mkdir -p "$adopt_retry_dir"
-printf 'state\n' >"$adopt_retry_dir/auth.json"
-adopt_out="$(HOME="$home_dir" TMPDIR="$adopt_tmp" adopt_clone https://example.com/pi "$adopt_retry_dir" 2>/dev/null)" && adopt_rc=0 || adopt_rc=$?
-export GIT_STUB_FAIL_FIRST="0"
-clone_attempts="$(grep -c '^clone' "$git_stub_log")"
-adopt_passed=1
-(( adopt_rc == 0 )) || adopt_passed=0
-(( clone_attempts == 2 )) || adopt_passed=0
-[[ -d "$adopt_retry_dir/.git" ]] || adopt_passed=0
-[[ "$(cat "$adopt_retry_dir/auth.json")" == "state" ]] || adopt_passed=0
-[[ "$adopt_out" == *"adopted: $adopt_retry_dir"* ]] || adopt_passed=0
-report "adopt_clone_survives_single_clone_failure_via_retry" "$adopt_passed"
-
 
 # shellcheck source=/dev/null
 source "$repository_root/platform/fedora/lib.sh"
