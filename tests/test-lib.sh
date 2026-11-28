@@ -378,6 +378,14 @@ unlock_passed=1
 [[ ! -x "$credentials_repo/hooks/README.txt" ]] || unlock_passed=0
 report "unlock_success_path_with_stubbed_make" "$unlock_passed"
 
+rm -rf "$credentials_repo/hooks"
+unlock_rc=0
+printf 'ключ\n' | HOME="$home_dir" DOTFILES_PLATFORM=test bash "$credentials_repo/scripts/unlock-gitcrypt.sh" >/dev/null 2>&1 || unlock_rc=$?
+unlock_passed=1
+(( unlock_rc == 0 )) || unlock_passed=0
+[[ ! -e "$credentials_repo/hooks" ]] || unlock_passed=0
+report "unlock_succeeds_without_hooks_dir" "$unlock_passed"
+
 
 run_seed_case() {
     local case_name="$1" destination="$2" expected_rc="$3" expected_regular="$4"

@@ -52,8 +52,8 @@ main() {
     platform_after_unlock
 
     find "$CREDENTIALS" -type d -exec chmod 700 {} +
-    find "$CREDENTIALS" -type f -not -path '*/scripts/*' -not -path '*/hooks/*' -exec chmod 600 {} +
-    chmod 700 "$CREDENTIALS"/scripts/*.sh "$CREDENTIALS"/hooks/*.sh
+    find "$CREDENTIALS" -type f -not -path '*/scripts/*' -not -path "$CREDENTIALS/hooks/*" -exec chmod 600 {} +
+    chmod 700 "$CREDENTIALS"/scripts/*.sh "$CREDENTIALS"/hooks/*.sh 2>/dev/null || true
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
