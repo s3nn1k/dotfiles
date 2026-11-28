@@ -21,7 +21,7 @@ GO_TOOLS=(
 install_go_tools() {
     local tool
     for tool in "${GO_TOOLS[@]}"; do
-        go install "$tool@latest"
+        GOBIN="$LOCAL_BIN" go install "$tool@latest"
     done
 }
 
