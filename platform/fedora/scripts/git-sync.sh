@@ -17,7 +17,7 @@ FIXED_REPOSITORIES=(
     "$HOME/vaults/work"
     "$HOME/vaults/share"
     "$HOME/.pi/agent"
-    "$HOME/.config/nvim"
+    "${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
     "$HOME/pi-sandbox"
 )
 
