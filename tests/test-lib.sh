@@ -450,6 +450,55 @@ download_passed=1
 [[ "${CACHE_FILES[*]}" == "$download_cache/artifact" ]] || download_passed=0
 report "download_registers_destination_in_cache_files" "$download_passed"
 
+# shellcheck source=/dev/null
+source "$repository_root/platform/fedora/install/mihomo.sh"
+
+mihomo_home="$fixture_root/mihomo-home"
+mkdir -p "$mihomo_home/credentials/mihomo" "$mihomo_home/.config/mihomo"
+# shellcheck disable=SC2034
+PLATFORM_DIR="$repository_root/platform/fedora"
+# shellcheck disable=SC2034
+CONFIGURATION_HOME="$mihomo_home/.config"
+# shellcheck disable=SC2034
+CREDENTIALS="$mihomo_home/credentials"
+mihomo_err="$fixture_root/mihomo-subscription.err"
+
+: >"$mihomo_err"
+apply_mihomo_subscription 2>"$mihomo_err"
+missing_rc=$?
+missing_passed=1
+(( missing_rc == 0 )) || missing_passed=0
+grep -q "нет $mihomo_home/credentials/mihomo/subscription-url - положи URL подписки в credentials" "$mihomo_err" || missing_passed=0
+grep -qi vault "$mihomo_err" && missing_passed=0
+report "mihomo_subscription_missing_credentials_continues_with_hint" "$missing_passed"
+
+printf '\000GITCRYPT' >"$CREDENTIALS/mihomo/subscription-url"
+: >"$mihomo_err"
+apply_mihomo_subscription 2>"$mihomo_err"
+locked_rc=$?
+locked_passed=1
+(( locked_rc == 0 )) || locked_passed=0
+grep -q "подписка заперта - применится после scripts/unlock-gitcrypt.sh" "$mihomo_err" || locked_passed=0
+grep -qi vault "$mihomo_err" && locked_passed=0
+report "mihomo_subscription_locked_credentials_continues" "$locked_passed"
+
+printf '   \n' >"$CREDENTIALS/mihomo/subscription-url"
+: >"$mihomo_err"
+apply_mihomo_subscription 2>"$mihomo_err"
+empty_rc=$?
+empty_passed=1
+(( empty_rc == 1 )) || empty_passed=0
+grep -q "$CONFIGURATION_HOME/mihomo/subscription-url пуст" "$mihomo_err" || empty_passed=0
+report "mihomo_subscription_blank_file_fails" "$empty_passed"
+
+printf 'http://example.com/sub\n' >"$CREDENTIALS/mihomo/subscription-url"
+: >"$mihomo_err"
+apply_mihomo_subscription 2>"$mihomo_err"
+scheme_rc=$?
+scheme_passed=1
+(( scheme_rc == 1 )) || scheme_passed=0
+grep -q "подписка должна начинаться с https://" "$mihomo_err" || scheme_passed=0
+report "mihomo_subscription_non_https_fails" "$scheme_passed"
 
 # shellcheck source=/dev/null
 source "$repository_root/install/projects.sh"

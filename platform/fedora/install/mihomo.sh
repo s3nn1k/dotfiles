@@ -14,29 +14,27 @@ install_metacubexd() {
     sudo tar -xzf "$CACHE/metacubexd.tgz" -C /etc/mihomo/ui
 }
 
-mihomo_die() {
-    echo "mihomo: $1" >&2
-    exit 1
-}
-
 apply_mihomo_subscription() {
     TEMPLATE="$PLATFORM_DIR/mihomo/config.yaml.tmpl"
-    SUBSCRIPTION_FILE="$HOME/.config/mihomo/subscription-url"
-    VAULT_SUBSCRIPTION="$CREDENTIALS/mihomo/subscription-url"
+    SUBSCRIPTION_FILE="$CONFIGURATION_HOME/mihomo/subscription-url"
+    CREDENTIALS_SUBSCRIPTION="$CREDENTIALS/mihomo/subscription-url"
 
-    [[ -x /usr/local/bin/mihomo ]] || { echo "mihomo: подписка в vault заперта/отсутствует - поднимется после scripts/unlock-gitcrypt.sh" >&2; return 0; }
-    if [[ ! -f "$VAULT_SUBSCRIPTION" ]] || is_git_crypt_locked "$VAULT_SUBSCRIPTION"; then
-        echo "mihomo: подписка в vault заперта/отсутствует - поднимется после scripts/unlock-gitcrypt.sh" >&2
+    if [[ ! -f "$CREDENTIALS_SUBSCRIPTION" ]]; then
+        echo "mihomo: нет $CREDENTIALS_SUBSCRIPTION - положи URL подписки в credentials" >&2
+        return 0
+    fi
+    if is_git_crypt_locked "$CREDENTIALS_SUBSCRIPTION"; then
+        echo "mihomo: подписка заперта - применится после scripts/unlock-gitcrypt.sh" >&2
         return 0
     fi
 
-    cp "$VAULT_SUBSCRIPTION" "$SUBSCRIPTION_FILE"
+    cp "$CREDENTIALS_SUBSCRIPTION" "$SUBSCRIPTION_FILE"
     chmod 600 "$SUBSCRIPTION_FILE"
 
     subscription="$(head -n 1 "$SUBSCRIPTION_FILE")"
     subscription="${subscription//[[:space:]]/}"
-    [[ -n "$subscription" ]] || mihomo_die "$SUBSCRIPTION_FILE пуст"
-    [[ "$subscription" == https://* ]] || mihomo_die "подписка должна начинаться с https://"
+    [[ -n "$subscription" ]] || { echo "mihomo: $SUBSCRIPTION_FILE пуст" >&2; return 1; }
+    [[ "$subscription" == https://* ]] || { echo "mihomo: подписка должна начинаться с https://" >&2; return 1; }
 
     subscription="${subscription//\\/\\\\}"
     subscription="${subscription//&/\\&}"
