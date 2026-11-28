@@ -1,11 +1,10 @@
 # shellcheck shell=bash
 DRY_RUN=false
 ALL_LANGPACKS="glibc-all-langpacks"
-BLOCK_ORDER=(leftovers firmware guest-agents installer printing telemetry misc apps node24 langpacks finish)
-export PATH="$HOME/.local/bin:$PATH"
+BLOCK_ORDER=(leftovers firmware guest-agents installer printing telemetry misc apps langpacks finish)
 
 print_usage() {
-    echo "cleanup: использование: cleanup.sh [--dry-run]" >&2
+    echo "cleanup: использование: scripts/install.sh cleanup [--dry-run]" >&2
 }
 
 parse_arguments() {
@@ -60,10 +59,6 @@ block_packages() {
                 NetworkManager-openconnect-gnome NetworkManager-vpnc-gnome \
                 NetworkManager-sstp-gnome NetworkManager-l2tp-gnome
             ;;
-        node24)
-            printf '%s\n' nodejs22 nodejs22-bin nodejs22-libs nodejs22-npm nodejs22-npm-bin \
-                nodejs22-full-i18n nodejs22-docs nodejs24-devel nodejs24-docs
-            ;;
         *)
             echo "cleanup: неизвестный блок $1" >&2
             return 1
@@ -110,58 +105,6 @@ remove_block() {
     mapfile -t installed <<<"$installed_output"
     echo "cleanup: блок $block_name"
     run_dnf remove "${installed[@]}"
-}
-
-migrate_node24() {
-    if ! rpm -q nodejs24 >/dev/null 2>&1; then
-        echo "cleanup: nodejs24 не установлен; поставь nodejs24 и повтори" >&2
-        return 1
-    fi
-    echo "cleanup: блок node24"
-    if ! rpm -q nodejs24-bin >/dev/null 2>&1 || ! rpm -q nodejs24-npm-bin >/dev/null 2>&1; then
-        echo "cleanup: node24: ставлю nodejs24-bin и nodejs24-npm-bin с --allowerasing"
-        run_dnf install --allowerasing nodejs24-bin nodejs24-npm-bin
-        if [[ "$DRY_RUN" == true ]]; then
-            echo "cleanup: dry-run: установка nodejs24-bin отклонена dnf"
-        fi
-    fi
-    local obsolete_output
-    obsolete_output="$(block_installed_packages node24)" || return 1
-    if [[ -z "$obsolete_output" ]]; then
-        echo "cleanup: блок node24 пропущен (устаревших пакетов нет)"
-        return 0
-    fi
-    local -a obsolete
-    mapfile -t obsolete <<<"$obsolete_output"
-    if [[ "$DRY_RUN" == true ]]; then
-        echo "cleanup: dry-run: remove-транзакция node24 не превьюируется (после отклонённого install показала бы каскад nodejs24-семьи, которого в реальном прогоне нет)"
-        return 0
-    fi
-    run_dnf remove "${obsolete[@]}"
-    local node_version npm_version
-    node_version="$(node -v)" || {
-        echo "cleanup: node недоступен после миграции" >&2
-        return 1
-    }
-    [[ "$node_version" == v24.* ]] || {
-        echo "cleanup: node -v показывает $node_version, ожидался v24" >&2
-        return 1
-    }
-    npm_version="$(npm -v)" || {
-        echo "cleanup: npm недоступен после миграции" >&2
-        return 1
-    }
-    [[ "$npm_version" =~ ^[0-9]+(\.[0-9]+)*$ ]] || {
-        echo "cleanup: npm -v показывает $npm_version, ожидался номер версии" >&2
-        return 1
-    }
-    if command -v pi >/dev/null 2>&1; then
-        pi --version >/dev/null 2>&1 || {
-            echo "cleanup: pi --version упал после миграции" >&2
-            return 1
-        }
-    fi
-    echo "cleanup: Node.js 24 активна: node $node_version, npm $npm_version"
 }
 
 trim_langpacks() {
@@ -238,7 +181,6 @@ run_blocks() {
     local block_name
     for block_name in "${BLOCK_ORDER[@]}"; do
         case "$block_name" in
-            node24) migrate_node24 ;;
             langpacks) trim_langpacks ;;
             finish) finish_cleanup ;;
             *) remove_block "$block_name" ;;
@@ -247,12 +189,16 @@ run_blocks() {
 }
 
 run_cleanup() {
-    parse_arguments "$@"
+    local declined=false
+    parse_arguments "$@" || return 1
     sudo -v
     local available_before available_after freed_bytes
     available_before="$(root_available_bytes)"
     show_plan
-    confirm_plan || exit 0
+    confirm_plan || declined=true
+    if [[ "$declined" == true ]]; then
+        return 0
+    fi
     run_blocks
     available_after="$(root_available_bytes)"
     freed_bytes=$((available_after - available_before))
