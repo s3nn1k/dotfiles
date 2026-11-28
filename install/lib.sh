@@ -90,7 +90,7 @@ seed_file() {
     local source="$REPOSITORY/$1" destination="$2"
     [[ -f "$source" ]] || { echo "install: нет источника $source" >&2; return 1; }
     if [[ -L "$destination" ]]; then
-        symlink_is_ours "$destination" || return 1
+        symlink_is_ours "$destination" "${LEGACY_LINK_PATTERN:-}" || return 1
         rm "$destination"
     elif [[ -e "$destination" ]]; then
         return 0

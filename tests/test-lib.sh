@@ -392,6 +392,13 @@ run_seed_case "seed_dangling_symlink_replaced_by_copy" "$home_dir/seed/dangling.
 ln -s "$repo/zshrc" "$home_dir/seed/own.ini"
 run_seed_case "seed_own_symlink_replaced_by_copy" "$home_dir/seed/own.ini" 0 true
 
+printf 'legacy\n' >"$legacy_dir/keepassxc.ini"
+ln -s "$legacy_dir/keepassxc.ini" "$home_dir/seed/legacy.ini"
+# shellcheck disable=SC2034
+LEGACY_LINK_PATTERN='*/dotfiles-fedora/*'
+run_seed_case "seed_legacy_symlink_replaced_by_default_pattern" "$home_dir/seed/legacy.ini" 0 true
+unset LEGACY_LINK_PATTERN
+
 ln -s "$fixture_root/foreign" "$home_dir/seed/foreign.ini"
 run_seed_case "seed_foreign_symlink_refused" "$home_dir/seed/foreign.ini" 1 false
 [[ -L "$home_dir/seed/foreign.ini" && "$(readlink "$home_dir/seed/foreign.ini")" == "$fixture_root/foreign" ]] \
