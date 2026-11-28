@@ -20,10 +20,6 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 export PATH="$HOME/.pi/agent/bin:$PATH"
 pi() { "$HOME/pi-sandbox/bin/pi-run" "$@"; }
 
-if [[ "$(uname -s)" == Linux ]]; then
-    export QT_QPA_PLATFORMTHEME=gtk3
-fi
-
 if [[ "$(uname -s)" == Darwin ]]; then
     ssh-keychain-add() {
         local k n=0
