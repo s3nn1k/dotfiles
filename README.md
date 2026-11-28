@@ -20,7 +20,7 @@ git clone https://github.com/s3nn1k/dotfiles.git ~/dotfiles
 ~/dotfiles/scripts/install.sh <шаг>
 ```
 
-Платформа определяется по uname, иначе - переменная `DOTFILES_PLATFORM`. Повторный запуск
+Платформа - из переменной `DOTFILES_PLATFORM`, иначе по uname. Повторный запуск
 идемпотентен: симлинки и seed-конфиги пропускаются, репозитории подтягиваются pull'ом.
 
 ## Секреты
@@ -40,22 +40,25 @@ docker) повтори `scripts/install.sh projects`.
 
 - `scripts/install.sh` - диспетчер: гард платформы, шаги по STEP_ORDER, финальные заметки.
 - `install/` - общая машина: `lib.sh` (симлинки, seed, retry, клоны, git-crypt) и общие
-  шаги configs, git, herdr, neovim, projects (pi, репо, pi-sandbox), credentials, obsidian.
+  шаги keepassxc (seed по пути платформы), configs, git, herdr, neovim, projects (pi,
+  репо, pi-sandbox), credentials, obsidian.
 - `platform/<платформа>/lib.sh` - гард платформы, STEP_ORDER, FINISH_NOTES и хуки
   (preflight, git, herdr, configs, after-unlock, after-steps).
 - `platform/fedora/` - Sway, foot, waybar, rofi, mihomo, темы, kanata-раскладка,
-  systemd-юниты ssh-agent и git-sync; пакеты всех шагов ставит шаг `base` (список зеркален
-  Brewfile), docker - сервис и группа, librewolf - конфиги и политики.
+  systemd-юниты ssh-agent и git-sync; шаг `base` ставит базовый набор dnf (Brewfile
+  шире), docker - сервис и группа, librewolf - конфиги и политики.
 - `platform/macos/` - Brewfile (весь софт), aerospace, iTerm2.
 - `zshrc`, `zprofile`, `gitconfig`, `psqlrc`, `herdr/`, `omp/`, `keepassxc/` - общие
   конфиги, линкуются или seed-ятся в дом.
-- `scripts/git-sync.sh` - фоновый синк git-репозиториев (Fedora: таймер git-sync.timer).
+- `platform/fedora/scripts/git-sync.sh` - фоновый синк git-репозиториев (пока только
+  Fedora: таймер git-sync.timer).
 
 ## Ручные шаги после установки
 
 - Fedora: выйти и войти в сессию (zsh, группа docker) и повторить
-  `scripts/install.sh projects` (инсталл pi-sandbox); профили LibreWolf создать в панели
-  браузера и перезапустить `scripts/install.sh librewolf`; смена подписки VPN -
+  `scripts/install.sh projects` (инсталл pi-sandbox); выполнить `sudo grub2-setpassword`
+  (пароль GRUB) - после hardening sudo спросит пароль снова; профили LibreWolf создать в
+  панели браузера и перезапустить `scripts/install.sh librewolf`; смена подписки VPN -
   `~/credentials/mihomo/subscription-url` + `scripts/install.sh mihomo`.
 - macOS: залогиниться в Happ (TUN-режим, обход локальных сетей); AirPlay-ресивер OFF
   (System Settings -> General -> AirDrop & Handoff); токены агента из

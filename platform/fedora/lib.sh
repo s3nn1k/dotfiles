@@ -10,6 +10,7 @@ KEEPASSXC_INI="$CONFIGURATION_HOME/keepassxc/keepassxc.ini"
 # shellcheck disable=SC2034
 FINISH_NOTES=(
     "Готово. Выйди из сессии и войди снова для zsh и группы docker, затем повтори scripts/install.sh projects (инсталл pi-sandbox)"
+    "Hardening: один раз sudo grub2-setpassword - пароль GRUB от несанкционированного редактирования; после hardening sudo спросит пароль снова"
     "LibreWolf: профили создай в панели браузера и перезапусти scripts/install.sh librewolf (user.js, тема и политики лягут в каждый профиль); закладки - Ctrl+Shift+O -> Export Bookmarks to HTML в ~/credentials/librewolf/bookmarks.<профиль>.html, на другой машине - Import Bookmarks from HTML того же файла."
     "VPN: смена подписки - ~/credentials/mihomo/subscription-url + scripts/install.sh mihomo, панель http://127.0.0.1:9090/ui."
 )

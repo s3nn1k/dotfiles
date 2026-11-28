@@ -10,7 +10,7 @@ FINISH_NOTES=(
     "Happ: логин (TUN-режим и обход локальных сетей - см. ~/credentials/README.md)."
     "AirPlay-ресивер OFF: System Settings -> General -> AirDrop & Handoff (порты 5000/7000)."
     "Токены агента: ~/credentials/agents-credentials/ (git-credentials + kubeconfig/pgpass/pg_service.conf)."
-    "mcp.json -> ~/.pi/agent/mcp.json (grafana-mcp; токен сервис-аккаунта из Grafana)."
+    "Токен Grafana для mcp.json — в ~/credentials/pi/mcp.json (раскладка сама)."
     "Если herdr/config.toml обновлялся: herdr server reload-config (сервер конфиг сам не перечитывает)."
 )
 
