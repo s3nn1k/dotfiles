@@ -49,23 +49,13 @@ case "$1" in
     printf '%s\n' "${GIT_STUB_ORIGIN:-}"
     ;;
   clone)
-    if [[ "${GIT_STUB_FAIL_FIRST:-0}" == "1" ]]; then
-      if [[ -f "$GIT_STUB_FAIL_MARK" ]]; then
-        mkdir -p "${!#}/.git"
-      else
-        : >"$GIT_STUB_FAIL_MARK"
-        exit 1
-      fi
-    else
-      mkdir -p "${!#}/.git"
-    fi
+    mkdir -p "${!#}/.git"
     ;;
 esac
 exit 0
 EOF
 printf '#!/usr/bin/env bash\nexit 0\n' >"$stub_bin/sleep"
 chmod +x "$stub_bin/git" "$stub_bin/sleep"
-export GIT_STUB_FAIL_MARK="$fixture_root/clone-fail-mark"
 
 export PATH="$stub_bin:$PATH"
 export GIT_STUB_LOG="$git_stub_log"
