@@ -83,7 +83,7 @@ block_installed_packages() {
     installed_packages "${candidates[@]}"
 }
 
-run_dnf() {
+dnf_command() {
     local subcommand="$1"
     shift
     if [[ "$DRY_RUN" == true ]]; then
@@ -104,7 +104,7 @@ remove_block() {
     local -a installed
     mapfile -t installed <<<"$installed_output"
     echo "cleanup: блок $block_name"
-    run_dnf remove "${installed[@]}"
+    dnf_command remove "${installed[@]}"
 }
 
 trim_langpacks() {
@@ -113,18 +113,18 @@ trim_langpacks() {
         return 0
     fi
     echo "cleanup: блок langpacks"
-    run_dnf install glibc-langpack-en glibc-langpack-ru
-    run_dnf remove "$ALL_LANGPACKS"
+    dnf_command install glibc-langpack-en glibc-langpack-ru
+    dnf_command remove "$ALL_LANGPACKS"
 }
 
 finish_cleanup() {
     echo "cleanup: блок finish"
-    run_dnf autoremove
+    dnf_command autoremove
     if [[ "$DRY_RUN" == true ]]; then
         echo "cleanup: dry-run: dnf clean all и rm -rf ~/.cache/libdnf5 пропущены"
         return 0
     fi
-    run_dnf clean all
+    dnf_command clean all
     rm -rf "$HOME/.cache/libdnf5"
 }
 
@@ -177,7 +177,7 @@ confirm_plan() {
     return 1
 }
 
-run_blocks() {
+execute_plan() {
     local block_name
     for block_name in "${BLOCK_ORDER[@]}"; do
         case "$block_name" in
@@ -199,7 +199,7 @@ run_cleanup() {
     if [[ "$declined" == true ]]; then
         return 0
     fi
-    run_blocks
+    execute_plan
     available_after="$(root_available_bytes)"
     freed_bytes=$((available_after - available_before))
     echo "cleanup: / доступно: $(numfmt --to=iec -- "$available_before") -> $(numfmt --to=iec -- "$available_after")"

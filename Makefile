@@ -1,5 +1,6 @@
 .PHONY: lint test install
 lint:
+	bash scripts/check-steps.sh
 	for script in $$(find scripts install herdr platform -name '*.sh'); do bash -n "$$script" || exit 1; done
 	shellcheck $$(find scripts install herdr platform -name '*.sh') tests/test-lib.sh
 	find platform -path '*/swayidle/*.py' -print0 | PYTHONPYCACHEPREFIX=/tmp/dotfiles-pycache xargs -0 -r python3 -m py_compile

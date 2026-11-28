@@ -578,5 +578,42 @@ configs_passed=1
 [[ -z "$(cat "$fixture_root/configs.err")" ]] || configs_passed=0
 report "platform_configs_creates_sway_dir_and_writes_output_conf" "$configs_passed"
 
+check_steps_repo="$fixture_root/check-steps-repo"
+mkdir -p "$check_steps_repo/scripts" "$check_steps_repo/install" \
+    "$check_steps_repo/platform/fedora/install" "$check_steps_repo/platform/macos/install"
+cp "$repository_root/install/lib.sh" "$check_steps_repo/install/lib.sh"
+cp "$repository_root/scripts/check-steps.sh" "$check_steps_repo/scripts/check-steps.sh"
+printf '# shellcheck shell=bash\nSTEP_ORDER=(alpha)\nFINISH_NOTES=()\nrequire_platform() { :; }\n' \
+    >"$check_steps_repo/platform/fedora/lib.sh"
+printf '# shellcheck shell=bash\nSTEP_ORDER=(alpha)\nFINISH_NOTES=()\nrequire_platform() { :; }\n' \
+    >"$check_steps_repo/platform/macos/lib.sh"
+printf '# shellcheck shell=bash\nrun_alpha() { :; }\n' >"$check_steps_repo/install/steps.sh"
+
+run_check_steps_case() {
+    local case_name="$1" expected_rc="$2" expected_stderr="$3"
+    local rc=0 err passed=1
+    err="$(HOME="$home_dir" bash "$check_steps_repo/scripts/check-steps.sh" 2>&1 >/dev/null)" || rc=$?
+    (( rc == expected_rc )) || passed=0
+    [[ "$err" == "$expected_stderr" ]] || passed=0
+    report "$case_name" "$passed"
+}
+
+run_check_steps_case "check_steps_consistent_steps_pass_silently" 0 ""
+
+printf '# shellcheck shell=bash\nSTEP_ORDER=(alpha beta)\nFINISH_NOTES=()\nrequire_platform() { :; }\n' \
+    >"$check_steps_repo/platform/fedora/lib.sh"
+run_check_steps_case "check_steps_missing_run_function_fails_for_its_platform" 1 "fedora: нет run_beta"
+
+printf '# shellcheck shell=bash\nSTEP_ORDER=(alpha)\nFINISH_NOTES=()\nrequire_platform() { :; }\n' \
+    >"$check_steps_repo/platform/fedora/lib.sh"
+printf '# shellcheck shell=bash\nrun_alpha() { :; }\nrun_orphan() { :; }\n' >"$check_steps_repo/install/steps.sh"
+run_check_steps_case "check_steps_orphan_run_function_fails_for_both_platforms" 1 \
+    $'fedora: шаг orphan не входит в STEP_ORDER\nmacos: шаг orphan не входит в STEP_ORDER'
+
+printf '# shellcheck shell=bash\nrun_alpha() { :; }\n' >"$check_steps_repo/install/steps.sh"
+printf '# shellcheck shell=bash\nSTEP_ORDER=(alpha delta)\nFINISH_NOTES=()\nrequire_platform() { :; }\n' \
+    >"$check_steps_repo/platform/macos/lib.sh"
+run_check_steps_case "check_steps_missing_run_function_on_macos_fails" 1 "macos: нет run_delta"
+
 echo "итог: $((case_index - failures))/$case_index кейсов ok, $failures FAIL"
 (( failures == 0 )) || exit 1
