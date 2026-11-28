@@ -26,9 +26,15 @@ git clone https://github.com/s3nn1k/dotfiles.git ~/dotfiles
 ## Переезд со старого репо
 
 Fedora-машина со старым `~/dotfiles-fedora` (mac уже на `~/dotfiles`): перед первым
-запуском сними ссылки, ведущие в старый каталог, - `find ~ -name .git -prune -o -lname
-"*dotfiles-fedora*" -delete`, затем `scripts/install.sh`. Если на месте ссылки лежит
-реальный файл - перенеси его вручную.
+запуском сними ссылки, ведущие в старый каталог - сначала посмотри список, затем удали:
+
+```bash
+find ~ -name .git -prune -o -type l -lname "$HOME/dotfiles-fedora/*" -print
+find ~ -name .git -prune -o -type l -lname "$HOME/dotfiles-fedora/*" -exec rm -- {} +
+```
+
+Если старый клон лежал в другом месте - подставь его путь. Если на месте ссылки лежит
+реальный файл - перенеси его вручную. Затем `scripts/install.sh`.
 
 ## Секреты
 
