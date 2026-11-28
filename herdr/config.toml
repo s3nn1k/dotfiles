@@ -2,7 +2,7 @@
 onboarding = false
 
 # --- тема: terminal base + поверхности pi gruvbox-dark-soft -------------------
-# база "terminal" наследует текст и фон из foot; акценты заданы явно
+# база "terminal" наследует текст и фон из терминала; акценты заданы явно
 # (из ANSI терминал-база их не подхватывает), поверхности и selection тоже
 [theme]
 name = "terminal"
