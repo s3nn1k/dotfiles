@@ -366,58 +366,38 @@ unlock_passed=1
 report "unlock_success_path_with_stubbed_make" "$unlock_passed"
 
 
-# shellcheck source=/dev/null
-source "$repository_root/platform/macos/lib.sh"
-
 run_seed_case() {
-    local case_name="$1" destination="$2" expected_rc="$3" expected_regular="$4" expected_pattern="$5"
+    local case_name="$1" destination="$2" expected_rc="$3" expected_regular="$4"
     local out rc=0 passed=1
-    out="$(HOME="$home_dir" seed_file zshrc "$destination" "$expected_pattern" 2>"$fixture_root/seed.err")" || rc=$?
+    out="$(HOME="$home_dir" seed_file zshrc "$destination" 2>"$fixture_root/seed.err")" || rc=$?
     (( rc == expected_rc )) || passed=0
     if [[ "$expected_regular" == true ]]; then
-        [[ -f "$home_dir/$destination" && ! -L "$home_dir/$destination" ]] || passed=0
-        [[ "$(cat "$home_dir/$destination")" == "zshrc" ]] || passed=0
+        [[ -f "$destination" && ! -L "$destination" ]] || passed=0
+        [[ "$(cat "$destination")" == "zshrc" ]] || passed=0
     fi
-    [[ "$(cat "$fixture_root/seed.err")" == *"$6"* ]] || passed=0
     report "$case_name" "$passed"
 }
 
 mkdir -p "$home_dir/seed"
 ln -s "$fixture_root/nowhere" "$home_dir/seed/dangling.ini"
-run_seed_case "seed_dangling_symlink_replaced_by_copy" "seed/dangling.ini" 0 true "" ""
+run_seed_case "seed_dangling_symlink_replaced_by_copy" "$home_dir/seed/dangling.ini" 0 true
 
-mkdir -p "$fixture_root/dotfiles-mac"
-printf 'legacy\n' >"$fixture_root/dotfiles-mac/keepassxc.ini"
-ln -s "$fixture_root/dotfiles-mac/keepassxc.ini" "$home_dir/seed/legacy.ini"
-run_seed_case "seed_legacy_link_replaced_by_pattern" "seed/legacy.ini" 0 true "*/dotfiles-mac/*" ""
-
-ln -s "$fixture_root/dotfiles-mac/keepassxc.ini" "$home_dir/seed/legacy-default.ini"
-run_seed_case "seed_legacy_link_replaced_by_default_pattern" "seed/legacy-default.ini" 0 true "" ""
-
-ln -s "$fixture_root/dotfiles-mac/keepassxc.ini" "$home_dir/seed/legacy-nopattern.ini"
-seed_nopattern_rc=0
-HOME="$home_dir" LEGACY_LINK_PATTERN= seed_file zshrc seed/legacy-nopattern.ini >/dev/null 2>&1 || seed_nopattern_rc=$?
-seed_nopattern_passed=1
-(( seed_nopattern_rc == 1 )) || seed_nopattern_passed=0
-[[ -L "$home_dir/seed/legacy-nopattern.ini" && "$(readlink "$home_dir/seed/legacy-nopattern.ini")" == "$fixture_root/dotfiles-mac/keepassxc.ini" ]] || seed_nopattern_passed=0
-report "seed_legacy_link_refused_without_pattern" "$seed_nopattern_passed"
+ln -s "$repo/zshrc" "$home_dir/seed/own.ini"
+run_seed_case "seed_own_symlink_replaced_by_copy" "$home_dir/seed/own.ini" 0 true
 
 ln -s "$fixture_root/foreign" "$home_dir/seed/foreign.ini"
-run_seed_case "seed_foreign_symlink_refused" "seed/foreign.ini" 1 false "" ""
+run_seed_case "seed_foreign_symlink_refused" "$home_dir/seed/foreign.ini" 1 false
 [[ -L "$home_dir/seed/foreign.ini" && "$(readlink "$home_dir/seed/foreign.ini")" == "$fixture_root/foreign" ]] \
     || report "seed_foreign_symlink_untouched" 0
 foreign_err="$(cat "$fixture_root/seed.err")"
 [[ "$foreign_err" == *"не наш симлинк"* ]] || report "seed_foreign_symlink_message" 0
 
-ln -s "$fixture_root/foreign" "$home_dir/seed/foreign-pattern.ini"
-run_seed_case "seed_nonmatching_pattern_refused" "seed/foreign-pattern.ini" 1 false "*/dotfiles-mac/*" ""
-
 printf 'original\n' >"$home_dir/seed/real.ini"
-run_seed_case "seed_real_file_preserved" "seed/real.ini" 0 false "" ""
+run_seed_case "seed_real_file_preserved" "$home_dir/seed/real.ini" 0 false
 [[ "$(cat "$home_dir/seed/real.ini")" == "original" ]] || report "seed_real_file_content_kept" 0
 
 seed_rc=0
-seed_out="$(HOME="$home_dir" seed_file absent-file seed/absent.ini 2>"$fixture_root/seed.err")" || seed_rc=$?
+seed_out="$(HOME="$home_dir" seed_file absent-file "$home_dir/seed/absent.ini" 2>"$fixture_root/seed.err")" || seed_rc=$?
 seed_passed=1
 (( seed_rc == 1 )) || seed_passed=0
 [[ "$(cat "$fixture_root/seed.err")" == *"нет источника"* ]] || seed_passed=0

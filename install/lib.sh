@@ -68,6 +68,20 @@ is_git_crypt_locked() {
     printf '\000GITCRYPT' | cmp -s - <(head -c 9 "$1")
 }
 
+seed_file() {
+    local source="$REPOSITORY/$1" destination="$2"
+    [[ -f "$source" ]] || { echo "install: нет источника $source" >&2; return 1; }
+    if [[ -L "$destination" ]]; then
+        symlink_is_ours "$destination" || return 1
+        rm "$destination"
+    elif [[ -e "$destination" ]]; then
+        return 0
+    fi
+    mkdir -p "$(dirname "$destination")"
+    cp "$source" "$destination"
+    echo "seeded:  $destination"
+}
+
 install_command() {
     local source="$1" name="$2"
     [[ -f "$source" ]] || { echo "install: нет источника $source" >&2; return 1; }

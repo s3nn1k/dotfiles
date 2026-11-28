@@ -20,8 +20,8 @@ install_librewolf_configs() {
         return 0
     }
     while IFS= read -r profile; do
-        link_config "$LIBREWOLF_CONFIG_HOME/user.js" "$profile/user.js" '*/librewolf-config/*' || return 1
-        link_config "$LIBREWOLF_CONFIG_HOME/chrome" "$profile/chrome" '*/librewolf-config/*' || return 1
+        link_config "$LIBREWOLF_CONFIG_HOME/user.js" "$profile/user.js" || return 1
+        link_config "$LIBREWOLF_CONFIG_HOME/chrome" "$profile/chrome" || return 1
     done <<< "$profiles"
 }
 
