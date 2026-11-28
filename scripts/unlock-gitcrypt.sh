@@ -35,11 +35,6 @@ main() {
     read -r -s -p "ключ credentials: " key
     echo
     export VAULT_KEY="$key"
-    local hooks_path
-    hooks_path="$(git -C "$CREDENTIALS" config --get core.hooksPath 2>/dev/null || true)"
-    if [[ "$hooks_path" == /* && "$hooks_path" != "$CREDENTIALS"* ]]; then
-        git -C "$CREDENTIALS" config --unset core.hooksPath
-    fi
     (
         cd "$CREDENTIALS"
         make init
@@ -51,7 +46,6 @@ main() {
         rm -f "$CREDENTIALS/.git/git-crypt/keys/default"
         fail 'unlock failed: key not installed, repo still locked - re-run with the correct key'
     }
-    unset key VAULT_KEY 2>/dev/null || true
     verify_decrypted
 
     make -C "$CREDENTIALS" install
