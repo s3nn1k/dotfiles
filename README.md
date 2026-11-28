@@ -28,24 +28,33 @@ git clone https://github.com/s3nn1k/dotfiles.git ~/dotfiles
 `scripts/unlock-gitcrypt.sh` - ключ credentials; после него раскладка секретов и права
 применяются сами (на Fedora перезапускается шаг mihomo).
 
+## pi
+
+Шаг `projects` клонирует конфиг в `~/.pi/agent` и ставит pi managed-инсталлятором
+(https://pi.dev/install.sh; повторный запуск пропускается по маркеру managed-install).
+Обновление: `~/.pi/agent/bin/pi update --extensions`. pi-sandbox клонируется рядом и
+ставится тем же шагом при доступном docker; на Fedora после первого перелогина (группа
+docker) повтори `scripts/install.sh projects`.
+
 ## Структура
 
 - `scripts/install.sh` - диспетчер: гард платформы, шаги по STEP_ORDER, финальные заметки.
 - `install/` - общая машина: `lib.sh` (симлинки, seed, retry, клоны, git-crypt) и общие
-  шаги configs, git, herdr, neovim, pi-agent, projects, credentials, obsidian.
+  шаги configs, git, herdr, neovim, projects (pi, репо, pi-sandbox), credentials, obsidian.
 - `platform/<платформа>/lib.sh` - гард платформы, STEP_ORDER, FINISH_NOTES и хуки
-  (preflight, git, herdr, configs, pi-runtime, projects, after-unlock).
+  (preflight, git, herdr, configs, after-unlock, after-steps).
 - `platform/fedora/` - Sway, foot, waybar, rofi, mihomo, темы, kanata-раскладка,
   systemd-юниты ssh-agent и git-sync; пакеты всех шагов ставит шаг `base` (список зеркален
   Brewfile), docker - сервис и группа, librewolf - конфиги и политики.
-- `platform/macos/` - Brewfile (весь софт, включая pi), aerospace, iTerm2.
+- `platform/macos/` - Brewfile (весь софт), aerospace, iTerm2.
 - `zshrc`, `zprofile`, `gitconfig`, `psqlrc`, `herdr/`, `omp/`, `keepassxc/` - общие
   конфиги, линкуются или seed-ятся в дом.
 - `scripts/git-sync.sh` - фоновый синк git-репозиториев (Fedora: таймер git-sync.timer).
 
 ## Ручные шаги после установки
 
-- Fedora: выйти и войти в сессию (zsh, группа docker); профили LibreWolf создать в панели
+- Fedora: выйти и войти в сессию (zsh, группа docker) и повторить
+  `scripts/install.sh projects` (инсталл pi-sandbox); профили LibreWolf создать в панели
   браузера и перезапустить `scripts/install.sh librewolf`; смена подписки VPN -
   `~/credentials/mihomo/subscription-url` + `scripts/install.sh mihomo`.
 - macOS: залогиниться в Happ (TUN-режим, обход локальных сетей); AirPlay-ресивер OFF
@@ -56,7 +65,7 @@ git clone https://github.com/s3nn1k/dotfiles.git ~/dotfiles
 ## Связанные репо
 
 - https://github.com/s3nn1k/nvim - конфиг Neovim (шаг neovim)
-- https://github.com/s3nn1k/pi-agent - pi и расширения (шаг pi-agent)
+- https://github.com/s3nn1k/pi-agent - pi и расширения (шаг projects)
 - https://github.com/s3nn1k/pi-sandbox - обёртка pi и bridge herdr (шаг projects)
 - https://github.com/s3nn1k/kanata-nova-42 - раскладка (шаг keyboard на Fedora)
 - https://github.com/s3nn1k/credentials - git-crypt секреты (шаг credentials)
