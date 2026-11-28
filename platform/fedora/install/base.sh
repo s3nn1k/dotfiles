@@ -29,4 +29,8 @@ run_base() {
     sudo dnf install -y librewolf
 
     sudo dnf install -y --allowerasing nodejs24 nodejs24-npm nodejs24-bin nodejs24-npm-bin
+
+    link_config "$PLATFORM_DIR/systemd/user/ssh-agent.service" "$CONFIGURATION_HOME/systemd/user/ssh-agent.service"
+    systemctl --user daemon-reload
+    systemctl --user enable --now ssh-agent.service
 }

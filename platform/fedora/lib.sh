@@ -88,11 +88,9 @@ platform_preflight() {
 }
 
 platform_git_setup() {
-    link_config "$PLATFORM_DIR/systemd/user/ssh-agent.service" "$CONFIGURATION_HOME/systemd/user/ssh-agent.service"
     link_config "$PLATFORM_DIR/systemd/user/git-sync.service" "$CONFIGURATION_HOME/systemd/user/git-sync.service"
     link_config "$PLATFORM_DIR/systemd/user/git-sync.timer" "$CONFIGURATION_HOME/systemd/user/git-sync.timer"
     systemctl --user daemon-reload
-    systemctl --user enable --now ssh-agent.service
     systemctl --user enable --now git-sync.timer
 }
 
