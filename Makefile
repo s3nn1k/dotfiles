@@ -6,6 +6,7 @@ lint:
 	jq empty omp/prompt.omp.json platform/fedora/waybar/config.jsonc platform/macos/iterm2.json
 	jq -e '.policies | type == "object"' platform/fedora/librewolf/policies.json >/dev/null
 	for rc in zshrc zprofile; do zsh -n "$$rc" || exit 1; done
+	for repo_path in $$(grep -rho '/home/s3nn1k/dotfiles/[^"[:space:]]*' platform/fedora | sort -u); do test -e "$${repo_path#/home/s3nn1k/dotfiles/}" || { echo "lint: нет в репо $$repo_path" >&2; exit 1; }; done
 test:
 	bash tests/test-lib.sh
 install:
