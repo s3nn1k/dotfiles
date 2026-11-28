@@ -18,9 +18,11 @@ printf 'gitconfig\n' >"$repo/gitconfig"
 printf 'gitconfig-v2\n' >"$repo/gitconfig-v2"
 
 REPOSITORY="$repo"
+# shellcheck disable=SC2034
 LOCAL_BIN="$home_dir/.local/bin"
 # shellcheck source=/dev/null
 source "$repository_root/install/lib.sh"
+# shellcheck disable=SC2034
 REPOSITORY="$repo"
 
 cat >"$stub_bin/git" <<'EOF'
@@ -139,6 +141,7 @@ report "link_legacy_symlink_retargeted_by_default_pattern" "$legacy_link_passed"
 
 ln -s "$legacy_dir/gitconfig" "$home_dir/.legacy-zshrc"
 legacy_nopattern_rc=0
+# shellcheck disable=SC2034
 LEGACY_LINK_PATTERN=
 link_config "$repo/zshrc" "$home_dir/.legacy-zshrc" >/dev/null 2>&1 || legacy_nopattern_rc=$?
 legacy_nopattern_passed=1
@@ -236,6 +239,7 @@ run_source_case() {
     report "$case_name" "$passed"
 }
 
+# shellcheck disable=SC2016
 run_source_case "load_platform_test_platform_loads_contract" 0 "" '
     set -euo pipefail
     source "$FIXTURE_MONOREPO/install/lib.sh"
@@ -246,16 +250,19 @@ run_source_case "load_platform_test_platform_loads_contract" 0 "" '
     declare -p STEP_ORDER >/dev/null 2>&1 || exit 9
     declare -p FINISH_NOTES >/dev/null 2>&1 || exit 9
 '
+# shellcheck disable=SC2016
 run_source_case "load_platform_missing_lib_fails" 1 "нет $monorepo/platform/nolib/lib.sh" '
     set -euo pipefail
     source "$FIXTURE_MONOREPO/install/lib.sh"
     DOTFILES_PLATFORM=nolib load_platform
 '
+# shellcheck disable=SC2016
 run_source_case "load_platform_lib_without_step_order_fails" 1 "не объявил STEP_ORDER" '
     set -euo pipefail
     source "$FIXTURE_MONOREPO/install/lib.sh"
     DOTFILES_PLATFORM=nostep load_platform
 '
+# shellcheck disable=SC2016
 run_source_case "load_platform_lib_without_require_platform_fails" 1 "не объявил require_platform" '
     set -euo pipefail
     source "$FIXTURE_MONOREPO/install/lib.sh"
@@ -397,7 +404,7 @@ run_seed_case "seed_real_file_preserved" "$home_dir/seed/real.ini" 0 false
 [[ "$(cat "$home_dir/seed/real.ini")" == "original" ]] || report "seed_real_file_content_kept" 0
 
 seed_rc=0
-seed_out="$(HOME="$home_dir" seed_file absent-file "$home_dir/seed/absent.ini" 2>"$fixture_root/seed.err")" || seed_rc=$?
+HOME="$home_dir" seed_file absent-file "$home_dir/seed/absent.ini" >/dev/null 2>"$fixture_root/seed.err" || seed_rc=$?
 seed_passed=1
 (( seed_rc == 1 )) || seed_passed=0
 [[ "$(cat "$fixture_root/seed.err")" == *"нет источника"* ]] || seed_passed=0
@@ -424,9 +431,11 @@ report "prune_cache_removes_unregistered_files_and_dirs" "$prune_passed"
 
 download_cache="$fixture_root/download-cache"
 mkdir -p "$download_cache"
+# shellcheck disable=SC2016
 printf '#!/usr/bin/env bash\nout=""\nwhile (($#)); do\n  case "$1" in\n    --output) out="$2"; shift 2 ;;\n    *) shift ;;\n  esac\ndone\nprintf "payload\\n" >"$out"\n' >"$stub_bin/curl"
 chmod +x "$stub_bin/curl"
 payload_checksum="$(printf 'payload\n' | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)"
+# shellcheck disable=SC2034
 CACHE="$download_cache"
 CACHE_FILES=()
 download_rc=0
