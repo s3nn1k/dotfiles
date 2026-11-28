@@ -8,6 +8,7 @@ lint:
 	jq -e '.policies | type == "object"' platform/fedora/librewolf/policies.json >/dev/null
 	for rc in zshrc zprofile; do zsh -n "$$rc" || exit 1; done
 	for repo_path in $$(grep -rho '/home/s3nn1k/dotfiles/[^"[:space:]]*' platform/fedora | sort -u); do test -e "$${repo_path#/home/s3nn1k/dotfiles/}" || { echo "lint: нет в репо $$repo_path" >&2; exit 1; }; done
+	for unit in platform/fedora/systemd/user/*.service; do for entry in $$(awk '/^ExecStart=%h\/dotfiles\// { sub(/^ExecStart=%h\/dotfiles\//, ""); sub(/[[:space:]].*/, ""); print }' "$$unit"); do test -f "$$entry" && test -x "$$entry" || { echo "lint: нет исполняемого файла $$entry ($$unit)" >&2; exit 1; }; done; done
 test:
 	bash tests/test-lib.sh
 install:
