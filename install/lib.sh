@@ -6,6 +6,8 @@ CACHE="$HOME/.cache/dotfiles"
 # shellcheck disable=SC2034
 CONFIGURATION_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 LOCAL_BIN="$HOME/.local/bin"
+# shellcheck disable=SC2034
+CREDENTIALS="$HOME/credentials"
 
 RETRY_STOP=255
 

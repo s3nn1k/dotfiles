@@ -22,7 +22,7 @@ mihomo_die() {
 apply_mihomo_subscription() {
     TEMPLATE="$PLATFORM_DIR/mihomo/config.yaml.tmpl"
     SUBSCRIPTION_FILE="$HOME/.config/mihomo/subscription-url"
-    VAULT_SUBSCRIPTION="$HOME/credentials/mihomo/subscription-url"
+    VAULT_SUBSCRIPTION="$CREDENTIALS/mihomo/subscription-url"
 
     [[ -x /usr/local/bin/mihomo ]] || { echo "mihomo: подписка в vault заперта/отсутствует - поднимется после scripts/unlock-gitcrypt.sh" >&2; return 0; }
     if [[ ! -f "$VAULT_SUBSCRIPTION" ]] || is_git_crypt_locked "$VAULT_SUBSCRIPTION"; then

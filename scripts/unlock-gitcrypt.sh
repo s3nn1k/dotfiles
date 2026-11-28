@@ -6,7 +6,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/../install/lib.sh"
 
 load_platform
 
-CREDENTIALS="$HOME/credentials"
 CANARY_PATH="git/gitconfig"
 
 fail() {
