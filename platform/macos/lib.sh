@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034
-STEP_ORDER=(base keyboard git keepassxc configs credentials obsidian pi-agent projects neovim herdr)
+STEP_ORDER=(base keyboard git keepassxc configs credentials obsidian projects neovim herdr)
 # shellcheck disable=SC2034
 STEPS_TAKING_ARGS=()
 # shellcheck disable=SC2034
@@ -68,13 +68,4 @@ platform_configs() {
     echo "iterm2:  default profile set to 'Dotfiles'"
 }
 
-platform_pi_runtime() {
-    PI_RUNTIME_BIN="$(brew --prefix)/bin/pi"
-}
 
-platform_projects_extra() {
-    uvx mcp-grafana --help >/dev/null 2>&1 ||
-        echo "install: prewarm mcp-grafana не прошёл; скачается при первом запуске" >&2
-
-    bash "$HOME/pi-sandbox/scripts/install.sh"
-}

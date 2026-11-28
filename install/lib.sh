@@ -145,8 +145,6 @@ platform_preflight() { :; }
 platform_git_setup() { :; }
 platform_herdr_setup() { :; }
 platform_configs() { :; }
-platform_pi_runtime() { :; }
-platform_projects_extra() { :; }
 platform_after_unlock() { :; }
 platform_after_steps() { :; }
 

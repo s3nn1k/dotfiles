@@ -2,12 +2,12 @@
 # shellcheck disable=SC2034
 CACHE_FILES=()
 # shellcheck disable=SC2034
-STEP_ORDER=(base mihomo hardening keyboard git keepassxc configs themes shell credentials obsidian pi-agent projects neovim herdr docker librewolf cleanup)
+STEP_ORDER=(base mihomo hardening keyboard git keepassxc configs themes shell credentials obsidian projects neovim herdr docker librewolf cleanup)
 # shellcheck disable=SC2034
 STEPS_TAKING_ARGS=(cleanup)
 # shellcheck disable=SC2034
 FINISH_NOTES=(
-    "Готово. Выйди из сессии и войди снова для zsh и группы docker."
+    "Готово. Выйди из сессии и войди снова для zsh и группы docker, затем повтори scripts/install.sh projects (инсталл pi-sandbox)"
     "LibreWolf: профили создай в панели браузера и перезапусти scripts/install.sh librewolf (user.js, тема и политики лягут в каждый профиль); закладки - Ctrl+Shift+O -> Export Bookmarks to HTML в ~/credentials/librewolf/bookmarks.<профиль>.html, на другой машине - Import Bookmarks from HTML того же файла."
     "VPN: смена подписки - ~/credentials/mihomo/subscription-url + scripts/install.sh mihomo, панель http://127.0.0.1:9090/ui."
 )
@@ -128,11 +128,6 @@ platform_configs() {
     rofi -config "$CONFIGURATION_HOME/rofi/config.rasi" -dump-theme >/dev/null
     swaymsg reload
     systemctl --user restart dunst.service
-}
-
-platform_pi_runtime() {
-    npm install --global --prefix "$HOME/.local" --ignore-scripts @earendil-works/pi-coding-agent@1.6.1
-    PI_RUNTIME_BIN="$HOME/.local/bin/pi"
 }
 
 platform_after_unlock() {

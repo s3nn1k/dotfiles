@@ -49,7 +49,8 @@ case "$1" in
     printf '%s\n' "${GIT_STUB_ORIGIN:-}"
     ;;
   clone)
-    mkdir -p "${!#}/.git"
+    mkdir -p "${!#}/.git" "${!#}/scripts"
+    printf '#!/usr/bin/env bash\n: >"$HOME/pi-sandbox-installed.marker"\n' >"${!#}/scripts/install.sh"
     ;;
 esac
 exit 0
@@ -455,6 +456,85 @@ download_passed=1
 [[ -f "$download_cache/artifact" ]] || download_passed=0
 [[ "${CACHE_FILES[*]}" == "$download_cache/artifact" ]] || download_passed=0
 report "download_registers_destination_in_cache_files" "$download_passed"
+
+
+# shellcheck source=/dev/null
+source "$repository_root/install/projects.sh"
+
+printf '#!/usr/bin/env bash\nexit 0\n' >"$stub_bin/node"
+printf '#!/usr/bin/env bash\nexit 0\n' >"$stub_bin/npm"
+printf '#!/usr/bin/env bash\nexit 0\n' >"$stub_bin/uvx"
+cat >"$stub_bin/docker" <<'EOF'
+#!/usr/bin/env bash
+if [[ "${DOCKER_STUB_OK:-0}" == "1" ]]; then
+  exit 0
+fi
+exit 1
+EOF
+cat >"$stub_bin/curl" <<'EOF'
+#!/usr/bin/env bash
+[[ -n "${CURL_STUB_LOG:-}" ]] && printf '%s\n' "$*" >>"$CURL_STUB_LOG"
+if [[ "$1" == "-fsSL" ]]; then
+  mkdir -p "$HOME/.pi/agent/install" "$HOME/.pi/agent/bin"
+  : >"$HOME/.pi/agent/install/managed-install.json"
+  printf '#!/bin/sh\nexit 0\n' >"$HOME/.pi/agent/bin/pi"
+  chmod +x "$HOME/.pi/agent/bin/pi"
+fi
+exit 0
+EOF
+chmod +x "$stub_bin/node" "$stub_bin/npm" "$stub_bin/uvx" "$stub_bin/docker" "$stub_bin/curl"
+export GIT_STUB_ORIGIN="https://github.com/s3nn1k/pi-agent.git"
+
+prepare_projects_home() {
+    local projects_home="$1"
+    mkdir -p "$projects_home/.pi/agent/.git"
+}
+
+mark_projects_managed() {
+    local projects_home="$1"
+    mkdir -p "$projects_home/.pi/agent/install" "$projects_home/.pi/agent/bin"
+    : >"$projects_home/.pi/agent/install/managed-install.json"
+    printf '#!/bin/sh\nexit 0\n' >"$projects_home/.pi/agent/bin/pi"
+    chmod +x "$projects_home/.pi/agent/bin/pi"
+}
+
+projects_home="$fixture_root/projects-home-install"
+prepare_projects_home "$projects_home"
+projects_out="$(HOME="$projects_home" run_projects 2>"$fixture_root/projects.err")" && projects_rc=0 || projects_rc=$?
+projects_passed=1
+(( projects_rc == 0 )) || projects_passed=0
+[[ "$projects_out" == *"pi: managed install"* ]] || projects_passed=0
+[[ "$projects_out" != *"уже стоит"* ]] || projects_passed=0
+[[ -f "$projects_home/.pi/agent/install/managed-install.json" ]] || projects_passed=0
+[[ -x "$projects_home/.pi/agent/bin/pi" ]] || projects_passed=0
+[[ -d "$projects_home/projects/work" ]] || projects_passed=0
+[[ ! -e "$projects_home/pi-sandbox-installed.marker" ]] || projects_passed=0
+[[ "$projects_out" == *"pi-sandbox: docker недоступен"* ]] || projects_passed=0
+[[ ! -s "$fixture_root/projects.err" ]] || projects_passed=0
+report "projects_managed_install_when_absent_skips_sandbox_without_docker" "$projects_passed"
+
+projects_home="$fixture_root/projects-home-present"
+prepare_projects_home "$projects_home"
+mark_projects_managed "$projects_home"
+: >"$fixture_root/curl.log"
+export CURL_STUB_LOG="$fixture_root/curl.log"
+projects_out="$(HOME="$projects_home" run_projects 2>/dev/null)" && projects_rc=0 || projects_rc=$?
+unset CURL_STUB_LOG
+projects_passed=1
+(( projects_rc == 0 )) || projects_passed=0
+[[ "$projects_out" == *"pi: managed install уже стоит"* ]] || projects_passed=0
+[[ ! -s "$fixture_root/curl.log" ]] || projects_passed=0
+report "projects_managed_install_skipped_when_present" "$projects_passed"
+
+projects_home="$fixture_root/projects-home-sandbox"
+prepare_projects_home "$projects_home"
+mark_projects_managed "$projects_home"
+projects_out="$(DOCKER_STUB_OK=1 HOME="$projects_home" run_projects 2>/dev/null)" && projects_rc=0 || projects_rc=$?
+projects_passed=1
+(( projects_rc == 0 )) || projects_passed=0
+[[ -f "$projects_home/pi-sandbox-installed.marker" ]] || projects_passed=0
+report "projects_installs_pi_sandbox_when_docker_available" "$projects_passed"
+unset GIT_STUB_ORIGIN
 
 echo "итог: $((case_index - failures))/$case_index кейсов ok, $failures FAIL"
 (( failures == 0 )) || exit 1

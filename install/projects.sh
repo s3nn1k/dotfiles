@@ -1,5 +1,20 @@
 # shellcheck shell=bash
 run_projects() {
+    clone_repository https://github.com/s3nn1k/pi-agent.git "$HOME/.pi/agent"
+
+    if [[ ! -f "$HOME/.pi/agent/install/managed-install.json" || ! -x "$HOME/.pi/agent/bin/pi" ]]; then
+        echo "pi: managed install"
+        curl -fsSL https://pi.dev/install.sh | sh
+    else
+        echo "pi: managed install уже стоит"
+    fi
+
+    command -v node >/dev/null 2>&1 || { echo "install: node недоступен; нужен для make init ~/.pi/agent" >&2; return 1; }
+    command -v npm >/dev/null 2>&1 || { echo "install: npm недоступен; нужен для make init ~/.pi/agent" >&2; return 1; }
+
+    make -C "$HOME/.pi/agent" init
+    "$HOME/.pi/agent/bin/pi" update --extensions
+
     mkdir -p "$HOME/projects/work"
 
     local repository_entry repository_url destination
@@ -17,5 +32,12 @@ run_projects() {
         clone_repository "$repository_url" "$destination"
     done
 
-    platform_projects_extra
+    uvx mcp-grafana --help >/dev/null 2>&1 ||
+        echo "install: prewarm mcp-grafana не прошёл; скачается при первом запуске" >&2
+
+    if docker info >/dev/null 2>&1; then
+        bash "$HOME/pi-sandbox/scripts/install.sh"
+    else
+        echo "pi-sandbox: docker недоступен (нет группы docker в сессии?) — после перелогина выполни scripts/install.sh projects"
+    fi
 }
