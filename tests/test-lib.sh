@@ -11,6 +11,7 @@ repo="$fixture_root/repo"
 home_dir="$fixture_root/home"
 stub_bin="$fixture_root/bin"
 git_stub_log="$fixture_root/git-stub.log"
+go_stub_log="$fixture_root/go-stub.log"
 mkdir -p "$repo" "$home_dir" "$stub_bin"
 
 printf 'zshrc\n' >"$repo/zshrc"
@@ -56,13 +57,19 @@ case "$1" in
 esac
 exit 0
 EOF
+cat >"$stub_bin/go" <<'EOF'
+#!/usr/bin/env bash
+printf 'GOTOOLCHAIN=%s GOBIN=%s %s\n' "${GOTOOLCHAIN:-unset}" "${GOBIN:-unset}" "$*" >>"$GO_STUB_LOG"
+EOF
 printf '#!/usr/bin/env bash\nexit 0\n' >"$stub_bin/sleep"
-chmod +x "$stub_bin/git" "$stub_bin/sleep"
+chmod +x "$stub_bin/git" "$stub_bin/go" "$stub_bin/sleep"
 
 export PATH="$stub_bin:$PATH"
 export GIT_STUB_LOG="$git_stub_log"
+export GO_STUB_LOG="$go_stub_log"
 export GIT_STUB_MODE="ok" GIT_STUB_ORIGIN=""
 : >"$git_stub_log"
+: >"$go_stub_log"
 
 case_index=0
 failures=0
@@ -172,6 +179,13 @@ clone_passed=1
 [[ -z "$(ls -A "$clone_dir")" ]] || clone_passed=0
 report "clone_repository_directory_without_git_refused" "$clone_passed"
 
+: >"$go_stub_log"
+install_go_tools >/dev/null 2>&1
+go_passed=1
+for tool in "${GO_TOOLS[@]}"; do
+    grep -qx "GOTOOLCHAIN=auto GOBIN=$LOCAL_BIN install $tool@latest" "$go_stub_log" || go_passed=0
+done
+report "install_go_tools_installs_each_tool_with_auto_toolchain_and_local_bin" "$go_passed"
 
 monorepo="$fixture_root/monorepo"
 mkdir -p "$monorepo/scripts" "$monorepo/install" "$monorepo/platform/test"
