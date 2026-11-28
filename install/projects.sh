@@ -22,6 +22,7 @@ run_projects() {
         "https://github.com/s3nn1k/nova-42|$HOME/projects/personal/nova-42"
         "https://github.com/s3nn1k/ci-cd.git|$HOME/projects/personal/ci-cd"
         "https://github.com/s3nn1k/go-service-template.git|$HOME/projects/personal/go-service-template"
+        "https://github.com/s3nn1k/sqlrun.git|$HOME/projects/personal/sqlrun"
         "https://github.com/s3nn1k/share.git|$HOME/vaults/share"
         "https://github.com/s3nn1k/pi-sandbox.git|$HOME/pi-sandbox"
     )
