@@ -7,11 +7,10 @@ STEPS_TAKING_ARGS=()
 KEEPASSXC_INI="$HOME/Library/Application Support/keepassxc/keepassxc.ini"
 # shellcheck disable=SC2034
 FINISH_NOTES=(
-    "Happ: логин (TUN-режим и обход локальных сетей - см. ~/credentials/README.md)."
-    "AirPlay-ресивер OFF: System Settings -> General -> AirDrop & Handoff (порты 5000/7000)."
-    "Токены агента: ~/credentials/agents-credentials/ (git-credentials + kubeconfig/pgpass/pg_service.conf)."
-    "Токен Grafana для mcp.json — в ~/credentials/pi/mcp.json (раскладка сама)."
-    "Если herdr/config.toml обновлялся: herdr server reload-config (сервер конфиг сам не перечитывает)."
+    "Happ: войти — TUN-режим и обход локальных сетей (~/credentials/README.md)."
+    "AirPlay-ресивер OFF: System Settings -> General -> AirDrop & Handoff."
+    "Новый таб терминала — zshrc и промпт применяются только в новой сессии."
+    "herdr server reload-config — только если менял herdr/config.toml."
 )
 
 require_platform() {

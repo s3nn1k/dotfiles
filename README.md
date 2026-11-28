@@ -73,6 +73,10 @@ docker) повтори `scripts/install.sh projects`.
   (пароль GRUB) - после hardening sudo спросит пароль снова; профили LibreWolf создать в
   панели браузера и перезапустить `scripts/install.sh librewolf`; смена подписки VPN -
   `~/credentials/mihomo/subscription-url` + `scripts/install.sh mihomo`.
+- Закладки LibreWolf: Ctrl+Shift+O -> Export Bookmarks to HTML в
+  `~/credentials/librewolf/bookmarks.<профиль>.html`; на другой машине Import Bookmarks
+  from HTML того же файла.
+- Панель mihomo: http://127.0.0.1:9090/ui.
 - macOS: залогиниться в Happ (TUN-режим, обход локальных сетей); AirPlay-ресивер OFF
   (System Settings -> General -> AirDrop & Handoff); токены агента из
   `~/credentials/agents-credentials/`; токен Grafana для mcp.json - в
