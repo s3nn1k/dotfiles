@@ -141,7 +141,7 @@
         "3rdparty": {
             "Extensions": {
                 "{3c078156-979c-498b-8990-85f7987dd929}": {
-                    "sidebarCSS": "/* sidebery-sidebar.css: стили расширения Sidebery. НЕ подхватывается браузером как файл -\n   доставляется политикой 3rdparty (managed storage, приоритетнее локального).\n   Палитра: zenbox_dark. */\n\nbody, #root.root {background: #282828 !important; color: #d4d4d4 !important;}\n#root.root {--bg: #282828 !important; --fg: #d4d4d4 !important; --hbg: #504945 !important; --hfg: #ebdbb2 !important;}\n.NavigationBar {background: #282828 !important;}\n.Tab[data-active=\"true\"] .body {border: 2px solid #8ec07c !important;}\n::selection {background: #665c54 !important; color: #d4d4d4 !important;}\n",
+                    "sidebarCSS": "/* sidebery-sidebar.css: стили расширения Sidebery. НЕ подхватывается браузером как файл -\n   доставляется политикой 3rdparty (managed storage, приоритетнее локального).\n   Палитра: gruvbox-dark-soft. */\n\nbody, #root.root {background: #282828 !important; color: #d4d4d4 !important;}\n#root.root {--bg: #282828 !important; --fg: #d4d4d4 !important; --hbg: #504945 !important; --hfg: #ebdbb2 !important;}\n.NavigationBar {background: #282828 !important;}\n.Tab[data-active=\"true\"] .body {border: 2px solid #8ec07c !important;}\n::selection {background: #665c54 !important; color: #d4d4d4 !important;}\n",
                     "settings": {
                         "colorScheme": "dark",
                         "tabsUpdateMark": "none"
