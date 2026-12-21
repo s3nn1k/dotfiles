@@ -43,7 +43,6 @@ brew "jandedobbeleer/oh-my-posh/oh-my-posh"
 cask "nikitabobko/tap/aerospace"
 cask "iterm2"
 cask "font-hack-nerd-font"
-cask "dbeaver-community"
 cask "happ"   # proxy client (github.com/Happ-proxy/happ-desktop)
 cask "obsidian"
 cask "lens"   # Mirantis Lens (openlens нет части фич)
