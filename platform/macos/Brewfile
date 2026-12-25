@@ -48,3 +48,5 @@ cask "obsidian"
 cask "lens"   # Mirantis Lens (openlens нет части фич)
 cask "telegram"
 cask "keepassxc"
+cask "transmission"
+cask "iina"
